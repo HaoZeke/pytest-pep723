@@ -1,0 +1,23 @@
+[workspace]
+name = "pytest-pep723"
+channels = ["conda-forge"]
+platforms = ["linux-64", "linux-aarch64", "osx-arm64"]
+
+# The plugin supports Python 3.10 and later; pytest, pytest-cov and ruff
+# are the dev group CI syncs, and prek runs the hook set in prek.toml.
+[dependencies]
+python = ">=3.10"
+pip = "*"
+hatchling = "*"
+hatch-vcs = "*"
+pytest = ">=8"
+pytest-cov = "*"
+ruff = ">=0.9"
+prek = "*"
+
+[tasks]
+install = "pip install --no-build-isolation --no-deps -e ."
+test = { cmd = "pytest -v", depends-on = ["install"] }
+lint = "ruff check ."
+fmt-check = "ruff format --check ."
+prek = "prek run -a"
