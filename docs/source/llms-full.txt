@@ -1,0 +1,10 @@
+# pytest-pep723 — Full Technical Overview
+
+- Documentation: https://pytest-pep723.rgoswami.me/
+- Repository: https://github.com/HaoZeke/pytest-pep723
+
+## Summary
+
+Pytest plugin for running and testing PEP 723 inline-script-metadata Python scripts.
+
+See the documentation site (https://pytest-pep723.rgoswami.me/) and repository (https://github.com/HaoZeke/pytest-pep723) for installation, API reference, and usage examples.

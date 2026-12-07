@@ -61,4 +61,8 @@ html_sidebars = {
 }
 
 autoapi_dirs = ["../../src/pytest_pep723"]
-html_baseurl = "pytest-pep723.rgoswami.me"
+html_baseurl = "https://pytest-pep723.rgoswami.me/"
+
+# -- Discoverability and SEO -------------------------------------------------
+sitemap_url_scheme = "{link}"
+html_extra_path = ["robots.txt", "llms.txt", "llms-full.txt"]
