@@ -84,8 +84,7 @@ Use ~pep723_extra_mappings~ in ~pyproject.toml~:
 
 #+begin_src toml
 [tool.pytest.ini_options]
-pep723_extra_mappings =
-    myspecial=my-special-pkg
+pep723_extra_mappings = ["myspecial=my-special-pkg"]
 #+end_src
 
 * Default Normalization

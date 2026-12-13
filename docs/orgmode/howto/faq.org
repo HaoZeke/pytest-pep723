@@ -23,10 +23,7 @@ Add them to the ignore list:
 
 #+begin_src toml
 [tool.pytest.ini_options]
-pep723_ignore_imports =
-    tblite
-    ira_mod
-    ovito
+pep723_ignore_imports = ["tblite", "ira_mod", "ovito"]
 #+end_src
 
 * My package's import name differs from its PyPI name
@@ -35,8 +32,7 @@ Use ~pep723_extra_mappings~:
 
 #+begin_src toml
 [tool.pytest.ini_options]
-pep723_extra_mappings =
-    myspecial=my-special-pkg
+pep723_extra_mappings = ["myspecial=my-special-pkg"]
 #+end_src
 
 The plugin already handles common cases like ~PIL~ -> ~pillow~ and

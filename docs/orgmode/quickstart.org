@@ -41,11 +41,8 @@ Configure via ~pyproject.toml~ to avoid repeating CLI flags:
 
 #+begin_src toml
 [tool.pytest.ini_options]
-pep723_paths =
-    src/mypkg
-pep723_ignore_imports =
-    mypkg
-    internal_helpers
+pep723_paths = ["src/mypkg"]
+pep723_ignore_imports = ["mypkg", "internal_helpers"]
 #+end_src
 
 Then simply:

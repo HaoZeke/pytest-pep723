@@ -38,14 +38,9 @@ Or configure in `pyproject.toml`:
 
 ```toml
 [tool.pytest.ini_options]
-pep723_paths =
-    src/mypkg
-pep723_ignore_imports =
-    mypkg
-    ira_mod
-pep723_extra_mappings =
-    gi=pygobject
-    myspecial=my-special-pkg
+pep723_paths = ["src/mypkg"]
+pep723_ignore_imports = ["mypkg", "ira_mod"]
+pep723_extra_mappings = ["gi=pygobject", "myspecial=my-special-pkg"]
 ```
 
 Then just:

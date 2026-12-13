@@ -9,7 +9,7 @@
 [![PyPI](https://img.shields.io/pypi/v/pytest-pep723)](https://pypi.org/project/pytest-pep723/)
 [![Python](https://img.shields.io/pypi/pyversions/pytest-pep723)](https://pypi.org/project/pytest-pep723/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
-[![Hatch project](https://img.shields.io/badge/%F0%9F%A5%9A-Hatch-4051b5.svg)](https://github.com/pypa/hatch)
+[![Hatch project](https://img.shields.io/badge/%F0%9F%A5%9A-Hatch-blue.svg)](https://github.com/pypa/hatch)
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.19446512.svg)](https://doi.org/10.5281/zenodo.19446512)
 #+end_export
 A pytest plugin that verifies [[https://peps.python.org/pep-0723/][PEP 723]] inline
@@ -47,13 +47,9 @@ Or configure in ~pyproject.toml~:
 
 #+begin_src toml
 [tool.pytest.ini_options]
-pep723_paths =
-    src/mypkg
-pep723_ignore_imports =
-    mypkg
-    ira_mod
-pep723_extra_mappings =
-    gi=pygobject
+pep723_paths = ["src/mypkg"]
+pep723_ignore_imports = ["mypkg", "ira_mod"]
+pep723_extra_mappings = ["gi=pygobject"]
 #+end_src
 
 Then:

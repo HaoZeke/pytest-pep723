@@ -26,9 +26,7 @@ One path per line.
 
 #+begin_src toml
 [tool.pytest.ini_options]
-pep723_paths =
-    src/mypkg
-    scripts
+pep723_paths = ["src/mypkg", "scripts"]
 #+end_src
 
 When no paths are configured and ~--pep723-paths~ is not given, the
@@ -41,10 +39,7 @@ conda-only deps, or intentionally optional imports. One name per line.
 
 #+begin_src toml
 [tool.pytest.ini_options]
-pep723_ignore_imports =
-    mypkg
-    ira_mod
-    tblite
+pep723_ignore_imports = ["mypkg", "ira_mod", "tblite"]
 #+end_src
 
 ** ~pep723_extra_mappings~
@@ -54,9 +49,7 @@ line. These extend the built-in mapping table.
 
 #+begin_src toml
 [tool.pytest.ini_options]
-pep723_extra_mappings =
-    myspecial=my-special-pkg
-    gi=pygobject
+pep723_extra_mappings = ["myspecial=my-special-pkg", "gi=pygobject"]
 #+end_src
 
 * Marker

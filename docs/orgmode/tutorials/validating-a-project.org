@@ -59,22 +59,17 @@ Add configuration to your ~pyproject.toml~:
 
 #+begin_src toml
 [tool.pytest.ini_options]
-pep723_paths =
-    src/mypkg
+pep723_paths = ["src/mypkg"]
 
 # Your own package -- it is importable but not a PyPI dep
-pep723_ignore_imports =
-    mypkg
+pep723_ignore_imports = ["mypkg"]
 
 # Conda-only deps that cannot be in PEP 723 blocks
 #   (they are imported conditionally at runtime)
-# pep723_ignore_imports =
-#     ira_mod
-#     tblite
+# pep723_ignore_imports = ["mypkg", "ira_mod", "tblite"]
 
 # If your project uses packages where import != pip name
-# pep723_extra_mappings =
-#     gi=pygobject
+# pep723_extra_mappings = ["gi=pygobject"]
 #+end_src
 
 * Step 4: Run the check
