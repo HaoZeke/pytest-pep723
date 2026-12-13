@@ -54,6 +54,7 @@ Start with the [[file:quickstart.org][quickstart]] or the
      reference/import-mappings
      autoapi/index
      changelog
+     stats
 #+end_export
 
 * Contributing

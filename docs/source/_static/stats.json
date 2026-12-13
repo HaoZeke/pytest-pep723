@@ -1,0 +1,89 @@
+{
+  "schema_version": 1,
+  "updated_utc": "2026-12-13T16:43:52Z",
+  "project": {
+    "name": "pytest-pep723",
+    "slug": "pytest-pep723",
+    "docs_url": "https://pytest-pep723.rgoswami.me",
+    "repo": "HaoZeke/pytest-pep723"
+  },
+  "crates": {},
+  "pypi": {
+    "pytest-pep723": {
+      "name": "pytest-pep723",
+      "url": "https://pypi.org/project/pytest-pep723/",
+      "latest_version": "0.1.0",
+      "releases": 1,
+      "last_day": 5,
+      "last_week": 31,
+      "last_month": 693,
+      "downloads": 3396,
+      "status": "ok",
+      "fetched_at": "2026-12-13T16:43:52Z"
+    }
+  },
+  "conda_forge": {},
+  "npm": {},
+  "cran": {},
+  "github": {
+    "repo": "HaoZeke/pytest-pep723",
+    "url": "https://github.com/HaoZeke/pytest-pep723",
+    "stars": 3,
+    "forks": 0,
+    "watchers": 0,
+    "open_issues": 0,
+    "release_count": 1,
+    "latest_tag": "v0.1.0",
+    "release_downloads": 0,
+    "contributors": 1,
+    "status": "ok",
+    "fetched_at": "2026-12-13T16:43:52Z"
+  },
+  "scholarly": {
+    "works": [],
+    "zenodo": [],
+    "total_citations": 0,
+    "zenodo_downloads": 0,
+    "zenodo_views": 0,
+    "status": "ok",
+    "fetched_at": "2026-12-13T16:43:52Z"
+  },
+  "antics": {
+    "mode": "dashboard",
+    "period": "30d",
+    "embed": false,
+    "domain": "pytest-pep723.rgoswami.me",
+    "dashboard_url": "https://antics.turtletech.us",
+    "visitor_days": 0,
+    "pageviews": 0,
+    "top_pages": [],
+    "top_sources": [],
+    "top_countries": [],
+    "status": "ok",
+    "fetched_at": "2026-12-13T16:43:52Z"
+  },
+  "ecosystems": [],
+  "totals": {
+    "all_downloads": 3396,
+    "crates_downloads": 0,
+    "pypi_downloads": 3396,
+    "conda_forge_downloads": 0,
+    "github_release_downloads": 0,
+    "zenodo_downloads": 0,
+    "citations": 0
+  },
+  "history": [
+    {
+      "date": "2026-12-13",
+      "all_downloads": 3396,
+      "crates_downloads": 0,
+      "pypi_downloads": 3396,
+      "conda_forge_downloads": 0,
+      "github_releases": 0,
+      "github_stars": 3,
+      "citations": 0,
+      "antics_visitor_days": 0,
+      "antics_pageviews": 0
+    }
+  ]
+}

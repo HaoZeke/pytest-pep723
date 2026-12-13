@@ -1,0 +1,68 @@
+#+OPTIONS: author:nil
+#+TITLE: Usage & Adoption Statistics
+#+AUTHOR: Rohit Goswami
+
+Public, aggregate adoption and distribution metrics for ~pytest-pep723~ refreshed
+automatically each week from public registry and scholarly APIs. Machine-readable
+snapshot (including longitudinal history): [[https://pytest-pep723.rgoswami.me/_static/stats.json][stats.json]].
+
+#+begin_export rst
+.. note::
+
+   **Privacy guarantee**: ``pytest-pep723`` contains **zero** runtime telemetry and never phones home. All figures below come exclusively from public package registries (PyPI), GitHub, and cookieless Antics documentation aggregates.
+
+.. grid:: 1 2 4 4
+   :gutter: 2
+
+   .. grid-item-card:: Total Downloads
+      :text-align: center
+
+      **3,396**
+
+      PyPI + GitHub
+
+   .. grid-item-card:: GitHub Community
+      :text-align: center
+
+      **3 stars | 0 forks**
+
+      1 releases (v0.1.0)
+
+   .. grid-item-card:: Scholarly Citations
+      :text-align: center
+
+      **0**
+
+      0 tracked DOI(s)
+
+   .. grid-item-card:: Distribution Channels
+      :text-align: center
+
+      **2 channels**
+
+      PyPI + GitHub
+
+.. figure:: /_static/adoption_summary.svg
+   :alt: Bar chart of pytest-pep723 cumulative downloads by distribution channel
+   :align: center
+   :width: 100%
+
+   Cumulative tracked downloads as of 2026-12-13 UTC (updated weekly via GitHub Actions).
+#+end_export
+
+* Package Registries & Releases
+
+| Channel | Package / Artifact | Latest | Total Downloads | Recent / Notes |
+|---------+--------------------+--------+-----------------+----------------|
+| [[https://pypi.org/project/pytest-pep723/][PyPI]] | =pytest-pep723= | =0.1.0= | 3,396 | 693 (30d), 1 releases |
+| [[https://github.com/HaoZeke/pytest-pep723/releases][GitHub Releases]] | =Release assets & installers= | =v0.1.0= | 0 | 1 tagged releases |
+
+* Documentation Traffic
+
+Documentation pages on =pytest-pep723.rgoswami.me= use cookieless, privacy-respecting [[https://antics.turtletech.us/][Antics]] analytics. View the live read-only public dashboard: [[https://antics.turtletech.us][Antics public dashboard]].
+
+* Updating These Statistics
+
+This page and =docs/source/_static/stats.json= are regenerated automatically
+each week by =.github/workflows/update_stats.yml= using =TurtleTech-ehf/meerkat=.
+Last updated: *2026-12-13T16:43:52Z*.
