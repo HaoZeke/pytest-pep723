@@ -1,0 +1,25 @@
+{
+  "projectTitle": "pytest-pep723",
+  "description": "Pytest plugin for discovering and testing PEP 723 inline script metadata standalone Python scripts in isolated environments.",
+  "folders": [
+    "docs",
+    "src",
+    "examples"
+  ],
+  "excludeFolders": [
+    ".git",
+    ".pixi",
+    "build",
+    "dist",
+    "tests",
+    "__pycache__"
+  ],
+  "excludeFiles": [
+    "pixi.lock",
+    "uv.lock"
+  ],
+  "rules": [
+    "Follow PEP 723 inline script metadata (# /// script ... # ///) syntax for standalone scripts.",
+    "Use pytest CLI options and markers defined by the pytest-pep723 plugin."
+  ]
+}
