@@ -4,6 +4,28 @@ Changelog
 
 .. towncrier release notes start
 
+pytest-pep723 0.1.1 (2026-12-17)
+================================
+
+Added
+-----
+
+- Meerkat adoption statistics page and weekly refresh workflow.
+- Pixi environment (`pixi.toml` / `pixi.lock`) for reproducible local development.
+- Documentation SEO and discovery assets (`context7.json`, `robots.txt`, `llms.txt`, Open Graph card, JSON-LD, semantic line-break reader toggle, Zenodo DOI badge).
+
+Changed
+-------
+
+- Deploy documentation to Cloudflare Pages, gate releases on docs builds, and auto-create GitHub Releases for Zenodo on publish.
+- SHA-pin GitHub Actions workflows.
+
+Fixed
+-----
+
+- Use TOML arrays for pytest options in documentation examples and align the index heading.
+- Update documentation reader line breaks and service badge links.
+
 pytest-pep723 0.1.0 (2026-04-06)
 ================================
 
