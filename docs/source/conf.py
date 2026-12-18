@@ -45,6 +45,107 @@ html_theme_options = {
     "globaltoc_expand_depth": 1,
     "nav_links": [
         {
+            "title": "Ecosystem",
+            "children": [
+                {
+                    "title": "Research Portal",
+                    "url": "https://research.rgoswami.me/software/",
+                    "summary": "Software portfolio, adoption stats, and papers",
+                    "external": True,
+                },
+                {
+                    "title": "SciMap",
+                    "url": "https://scimap.rgoswami.me/",
+                    "summary": "Interactive research & software map",
+                    "external": True,
+                },
+                {
+                    "title": "eOn",
+                    "url": "https://eondocs.org/",
+                    "summary": "Long-timescale atomistic kinetics and saddle searches",
+                    "external": True,
+                },
+                {
+                    "title": "GPRidge",
+                    "url": "https://gpridge.rgoswami.me/",
+                    "summary": "Gaussian-process surrogate saddle-point acceleration",
+                    "external": True,
+                },
+                {
+                    "title": "rgpot",
+                    "url": "https://rgpot.rgoswami.me/",
+                    "summary": "Potential-energy library and Cap'n Proto RPC server",
+                    "external": True,
+                },
+                {
+                    "title": "rgconf",
+                    "url": "https://rgconf.rgoswami.me/",
+                    "summary": "Cap'n Proto configuration schema and deterministic resolver",
+                    "external": True,
+                },
+                {
+                    "title": "rgdesc",
+                    "url": "https://rgdesc.rgoswami.me/",
+                    "summary": "Atomistic structural descriptors (SOAP, ACE, pair, Steinhardt)",
+                    "external": True,
+                },
+                {
+                    "title": "rgmin",
+                    "url": "https://rgmin.rgoswami.me/",
+                    "summary": "Local first-order minimization",
+                    "external": True,
+                },
+                {
+                    "title": "rgsaddle",
+                    "url": "https://rgsaddle.rgoswami.me/",
+                    "summary": "Band, minimum-mode, and IRC saddle sessions",
+                    "external": True,
+                },
+                {
+                    "title": "cpmdc",
+                    "url": "https://cpmdc.rgoswami.me/",
+                    "summary": "Stable C ABI and Cap'n Proto interface for OpenCPMD",
+                    "external": True,
+                },
+                {
+                    "title": "rgsafemath",
+                    "url": "https://rgsafemath.rgoswami.me/",
+                    "summary": "Certified IEEE-754 kernels & Q16.112 Ozaki-II GEMM",
+                    "external": True,
+                },
+                {
+                    "title": "d-SEAMS",
+                    "url": "https://docs.dseams.info/",
+                    "summary": "Deferred structural elucidation for molecular trajectories",
+                    "external": True,
+                },
+                {
+                    "title": "rgpycrumbs",
+                    "url": "https://rgpycrumbs.rgoswami.me/",
+                    "summary": "Reproducible scientific Python CLI & plotting helpers",
+                    "external": True,
+                },
+                {
+                    "title": "chemparseplot",
+                    "url": "https://chemparseplot.rgoswami.me/",
+                    "summary": "Publication plots for NEB, surfaces, and trajectories",
+                    "external": True,
+                },
+                {
+                    "title": "anneal",
+                    "url": "https://anneal.rgoswami.me/",
+                    "summary": "Simulated annealing, nested sampling & HMC in Rust",
+                    "external": True,
+                },
+                {
+                    "title": "rsx-rs",
+                    "url": "https://rsx.rgoswami.me/",
+                    "summary": "Exact Gram and certified statistical genetics kernels",
+                    "external": True,
+                },
+            ],
+        },
+        {
             "title": "PyPI",
             "url": "https://pypi.org/project/pytest-pep723/",
             "external": True,

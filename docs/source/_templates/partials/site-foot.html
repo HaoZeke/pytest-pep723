@@ -21,8 +21,10 @@
           align-items: center;
         "
       >
-        <a href="https://antics.turtletech.us/" style="display:inline-flex;align-items:center;min-height:44px"><img src="https://snapper.turtletech.us/antics-badge.svg" width="172" height="36" alt="Stats by Antics" referrerpolicy="no-referrer" loading="lazy"></a>
-        <a href="https://snapper.turtletech.us/community/" style="display:inline-flex;align-items:center;min-height:44px"><img src="https://snapper.turtletech.us/snapper-badge.svg" width="172" height="36" alt="Read with Snapper" referrerpolicy="no-referrer" loading="lazy"></a>
+        <a href="https://antics.turtletech.us/" style="display:inline-flex;align-items:center;min-height:44px"><img src="{{ pathto('_static/badges/antics-badge.svg', 1) }}" width="172" height="36" alt="Stats by Antics" loading="lazy"></a>
+        <a href="{{ pathto('stats') }}" style="display:inline-flex;align-items:center;min-height:44px"><img src="{{ pathto('_static/badges/meerkat-badge.svg', 1) }}" width="188" height="36" alt="Tracked with Meerkat" loading="lazy"></a>
+        <a href="https://snapper.turtletech.us/community/" style="display:inline-flex;align-items:center;min-height:44px"><img src="{{ pathto('_static/badges/snapper-badge.svg', 1) }}" width="172" height="36" alt="Read with Snapper" loading="lazy"></a>
+        <a href="https://ookcite.turtletech.us/" style="display:inline-flex;align-items:center;min-height:44px"><img src="{{ pathto('_static/badges/ookcite-badge.svg', 1) }}" width="172" height="36" alt="Cite with OokCite" loading="lazy"></a>
 
         {# TurtleTech #}
         <span style="display: inline-flex; align-items: center; gap: 0.3em">
@@ -116,12 +118,7 @@
 
         {# Snapper semantic line breaks #}
         <span style="display: inline-flex; align-items: center; gap: 0.3em">
-          <button
-            type="button"
-            class="sembr-toggle"
-            aria-pressed="false"
-            title="Toggle semantic line breaks (one sentence per line)"
-          >semantic line breaks: <span class="sembr-state">off</span></button>
+          <button type="button" class="sembr-toggle" aria-pressed="false" title="Toggle Snapper semantic line breaks (one sentence per line)">semantic line breaks: <span class="sembr-state">off</span></button>
         </span>
       </div>
     </div>
