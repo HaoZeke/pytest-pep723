@@ -1,11 +1,15 @@
 #!/usr/bin/env python3
 """Fail if any external GitHub Actions reference is not pinned to a 40-char SHA."""
+
 import pathlib
 import re
 import sys
 
-USES_RE = re.compile(r"^\s*-?\s*uses:\s*([A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+(?:/[A-Za-z0-9_.-]+)*)@([^\s#]+)")
+USES_RE = re.compile(
+    r"^\s*-?\s*uses:\s*([A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+(?:/[A-Za-z0-9_.-]+)*)@([^\s#]+)"
+)
 SHA_RE = re.compile(r"^[0-9a-f]{40}$")
+
 
 def main() -> int:
     root = pathlib.Path(__file__).resolve().parent.parent / ".github"
@@ -25,8 +29,12 @@ def main() -> int:
         for item in bad:
             print(f"  {item}", file=sys.stderr)
         return 1
-    print(f"All external workflow/action refs pinned to 40-char SHAs across {len(files)} files.")
+    print(
+        f"All external workflow/action refs pinned to 40-char SHAs across"
+        f" {len(files)} files."
+    )
     return 0
+
 
 if __name__ == "__main__":
     raise SystemExit(main())

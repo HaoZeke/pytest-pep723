@@ -16,7 +16,7 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
 
       - name: Fetch PyPI, GitHub, and Antics stats
-        uses: TurtleTech-ehf/meerkat@v1
+        uses: TurtleTech-ehf/meerkat@1ccf8671cf282d5d1ac301fa6fd3f1c0040e332e # v0.6.0
         with:
           config: meerkat.toml
         env:

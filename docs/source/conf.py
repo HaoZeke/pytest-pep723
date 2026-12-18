@@ -80,13 +80,17 @@ html_theme_options = {
                 {
                     "title": "rgconf",
                     "url": "https://rgconf.rgoswami.me/",
-                    "summary": "Cap'n Proto configuration schema and deterministic resolver",
+                    "summary": (
+                        "Cap'n Proto configuration schema and deterministic resolver"
+                    ),
                     "external": True,
                 },
                 {
                     "title": "rgdesc",
                     "url": "https://rgdesc.rgoswami.me/",
-                    "summary": "Atomistic structural descriptors (SOAP, ACE, pair, Steinhardt)",
+                    "summary": (
+                        "Atomistic structural descriptors (SOAP, ACE, pair, Steinhardt)"
+                    ),
                     "external": True,
                 },
                 {
@@ -116,7 +120,9 @@ html_theme_options = {
                 {
                     "title": "d-SEAMS",
                     "url": "https://docs.dseams.info/",
-                    "summary": "Deferred structural elucidation for molecular trajectories",
+                    "summary": (
+                        "Deferred structural elucidation for molecular trajectories"
+                    ),
                     "external": True,
                 },
                 {
