@@ -5,15 +5,18 @@ on:
     - cron: '0 6 * * 1'
   workflow_dispatch:
 
-permissions:
-  contents: write
+permissions: {}
 
 jobs:
-  refresh-stats:
+  fetch-stats:
     name: Fetch public adoption metrics
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
 
       - name: Fetch PyPI, GitHub, and Antics stats
         uses: TurtleTech-ehf/meerkat@1ccf8671cf282d5d1ac301fa6fd3f1c0040e332e # v0.6.0
@@ -22,9 +25,51 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
+      - name: Upload stats snapshot
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6
+        with:
+          name: stats
+          path: |
+            docs/source/_static/stats.json
+            docs/source/_static/adoption_summary.svg
+            docs/orgmode/stats.org
+          if-no-files-found: error
+
+  commit-stats:
+    name: Commit updated stats snapshot
+    needs: fetch-stats
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: true
+
+      - name: Download stats snapshot
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          name: stats
+          path: stats-snapshot
+
       - name: Commit updated stats snapshot
         run: |
           set -euo pipefail
+          copy_one() {
+            local base="$1"
+            local dest="$2"
+            local found
+            found="$(find stats-snapshot -type f -name "$base" -print -quit)"
+            if [ -z "$found" ]; then
+              echo "missing $base in stats snapshot" >&2
+              exit 1
+            fi
+            mkdir -p "$(dirname "$dest")"
+            cp "$found" "$dest"
+          }
+          copy_one stats.json docs/source/_static/stats.json
+          copy_one adoption_summary.svg docs/source/_static/adoption_summary.svg
+          copy_one stats.org docs/orgmode/stats.org
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add docs/source/_static/stats.json docs/source/_static/adoption_summary.svg docs/orgmode/stats.org

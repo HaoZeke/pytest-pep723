@@ -1,0 +1,27 @@
+cff-version: 1.2.0
+message: If you use this software, please cite it as below.
+type: software
+title: pytest-pep723
+version: "0.1.1"
+date-released: "2026-12-17"
+abstract: Pytest plugin to verify PEP 723 inline script metadata covers all imports.
+authors:
+  - family-names: Goswami
+    given-names: Rohit
+    email: rgoswami@ieee.org
+    orcid: "https://orcid.org/0000-0002-2393-8056"
+    affiliation: TurtleTech ehf
+identifiers:
+  - type: doi
+    value: "10.5281/zenodo.19446511"
+    description: Zenodo concept DOI for all software versions
+repository-code: "https://github.com/HaoZeke/pytest-pep723"
+url: "https://pytest-pep723.rgoswami.me"
+license: MIT
+keywords:
+  - pytest
+  - pep723
+  - uv
+  - inline-metadata
+  - script
+  - dependencies

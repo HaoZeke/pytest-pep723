@@ -2,7 +2,11 @@
 
 from pathlib import Path
 
+import pytest
+
 from pytest_pep723.extract import (
+    IMPORT_TO_PKG,
+    PEP723MetadataError,
     check_script,
     extract_imports,
     has_pep723_block,
@@ -113,4 +117,97 @@ class TestCheckScript:
 
     def test_singleline(self):
         source = (FIXTURES / "singleline_deps.py").read_text()
+        assert check_script(source) == []
+
+    def test_crlf_and_bom(self):
+        source = (FIXTURES / "good_script.py").read_text().replace("\n", "\r\n")
+        assert parse_pep723_deps(source) == {"click", "numpy", "requests"}
+        assert check_script(source) == []
+        bom = '\ufeff# /// script\n# dependencies = ["click"]\n# ///\nimport click\n'
+        assert parse_pep723_deps(bom) == {"click"}
+        assert check_script(bom) == []
+
+    def test_single_quotes_and_comments(self):
+        source = (
+            "# /// script\n"
+            "# dependencies = [\n"
+            "#   'click',\n"
+            '#   "numpy", # "requests"\n'
+            "# ]\n"
+            "# ///\n"
+        )
+        assert parse_pep723_deps(source) == {"click", "numpy"}
+
+    def test_url_and_canonical_name(self):
+        source = (
+            "# /// script\n"
+            '# dependencies = ["python_dateutil", "requests @ https://example.com/r.whl"]\n'
+            "# ///\n"
+            "import dateutil\n"
+            "import requests\n"
+        )
+        assert parse_pep723_deps(source) == {"python-dateutil", "requests"}
+        assert check_script(source) == []
+
+    def test_multiple_blocks_error(self):
+        source = (
+            '# /// script\n# dependencies = ["click"]\n# ///\n'
+            "import click\n"
+            '# /// script\n# dependencies = ["numpy"]\n# ///\n'
+        )
+        with pytest.raises(PEP723MetadataError, match="multiple"):
+            parse_pep723_deps(source)
+
+    def test_malformed_toml_error(self):
+        source = "# /// script\n# dependencies = [\n# ///\nimport click\n"
+        with pytest.raises(PEP723MetadataError, match="malformed"):
+            parse_pep723_deps(source)
+        assert has_pep723_block(source)
+
+    def test_substring_is_not_a_block(self):
+        source = 'x = "# /// script"\nimport numpy\n'
+        assert not has_pep723_block(source)
+        assert parse_pep723_deps(source) == set()
+
+    def test_unclosed_block_is_ignored(self):
+        source = '# /// script\n# dependencies = ["click"]\nimport click\n'
+        assert not has_pep723_block(source)
+
+    def test_syntax_error_does_not_pass(self):
+        source = '# /// script\n# dependencies = ["click"]\n# ///\ndef (broken\n'
+        with pytest.raises(PEP723MetadataError, match="not valid Python"):
+            check_script(source)
+
+    def test_null_byte_does_not_pass(self):
+        source = '# /// script\n# dependencies = ["click"]\n# ///\nimport click\n\0'
+        assert extract_imports(source) == set()
+        with pytest.raises(PEP723MetadataError):
+            check_script(source)
+
+    def test_does_not_execute_script(self):
+        source = (
+            '# /// script\n# dependencies = ["click"]\n# ///\n'
+            "import click\n"
+            "raise SystemExit('executed')\n"
+        )
+        assert check_script(source) == []
+
+    def test_extra_mapping_is_local(self):
+        snapshot = dict(IMPORT_TO_PKG)
+        mapped = '# /// script\n# dependencies = ["custom-gi"]\n# ///\nimport gi\n'
+        assert check_script(mapped, extra_mappings={"gi": "custom-gi"}) == []
+        assert IMPORT_TO_PKG == snapshot
+        builtin = '# /// script\n# dependencies = ["pygobject"]\n# ///\nimport gi\n'
+        assert check_script(builtin) == []
+
+    def test_tool_table(self):
+        source = (
+            "# /// script\n"
+            '# dependencies = ["click"]\n'
+            "#\n"
+            "# [tool.uv]\n"
+            '# exclude-newer = "2024-01-01T00:00:00Z"\n'
+            "# ///\n"
+            "import click\n"
+        )
         assert check_script(source) == []

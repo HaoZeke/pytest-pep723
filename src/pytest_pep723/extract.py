@@ -5,7 +5,23 @@ from __future__ import annotations
 import ast
 import re
 import sys
+from collections.abc import Mapping
 from pathlib import Path
+
+try:
+    import tomllib
+except ModuleNotFoundError:  # Python 3.10
+    import tomli as tomllib
+
+from packaging.requirements import InvalidRequirement, Requirement
+from packaging.utils import canonicalize_name
+
+# Canonical block regex from the inline-script-metadata spec. Newlines are
+# normalized to LF first: `$` does not consume a carriage return, so a CRLF
+# file would otherwise fail to match.
+_PEP723_RE = re.compile(
+    r"(?m)^# /// (?P<type>[a-zA-Z0-9-]+)$\s(?P<content>(^#(| .*)$\s)+)^# ///$"
+)
 
 # Well-known top-level import -> PyPI package mapping for packages where
 # the import name differs from the pip name.
@@ -149,44 +165,99 @@ STDLIB: frozenset[str] = frozenset(
 )
 
 
+class PEP723MetadataError(ValueError):
+    """A PEP 723 script block is present but cannot be validated."""
+
+
+def _prepare_source(source: str) -> str:
+    """Drop a leading UTF-8 BOM and normalize CR/CRLF newlines to LF."""
+    if source.startswith("\ufeff"):
+        source = source[1:]
+    return source.replace("\r\n", "\n").replace("\r", "\n")
+
+
+def _toml_from_block(content: str) -> str:
+    """Undo the `# ` comment prefix exactly as the spec describes."""
+    parts: list[str] = []
+    for line in content.splitlines(keepends=True):
+        if line.startswith("# "):
+            parts.append(line[2:])
+        elif line.startswith("#"):
+            parts.append(line[1:])
+        else:
+            raise PEP723MetadataError("PEP 723 block contains a non-comment line")
+    return "".join(parts)
+
+
+def read_pep723_metadata(source: str) -> dict[str, object] | None:
+    """Return the `script` TOML table, or None when no block is present.
+
+    Raises PEP723MetadataError for multiple `script` blocks or TOML that
+    `tomllib` rejects. Unclosed blocks are ignored, matching the spec.
+    """
+    matches = [
+        match
+        for match in _PEP723_RE.finditer(_prepare_source(source))
+        if match.group("type") == "script"
+    ]
+    if not matches:
+        return None
+    if len(matches) > 1:
+        raise PEP723MetadataError(
+            "multiple PEP 723 'script' blocks; the specification requires one"
+        )
+    try:
+        data = tomllib.loads(_toml_from_block(matches[0].group("content")))
+    except tomllib.TOMLDecodeError as exc:
+        raise PEP723MetadataError(f"malformed PEP 723 TOML: {exc}") from exc
+    if not isinstance(data, dict):
+        raise PEP723MetadataError("PEP 723 script metadata must be a TOML table")
+    return data
+
+
 def has_pep723_block(source: str) -> bool:
-    """Check whether source contains a PEP 723 script metadata block."""
-    return "# /// script" in source
+    """Check whether source contains a PEP 723 script metadata block.
+
+    A block that is present but invalid still counts, so the caller can
+    report the metadata error instead of skipping the file.
+    """
+    try:
+        return read_pep723_metadata(source) is not None
+    except PEP723MetadataError:
+        return True
+
+
+def _dependency_name(spec: str) -> str:
+    try:
+        requirement = Requirement(spec)
+    except InvalidRequirement as exc:
+        raise PEP723MetadataError(
+            f"invalid PEP 508 dependency {spec!r}: {exc}"
+        ) from exc
+    return canonicalize_name(requirement.name)
 
 
 def parse_pep723_deps(source: str) -> set[str]:
-    """Extract normalized package names from a PEP 723 script block.
+    """Extract PEP 503 names from a PEP 723 script block.
 
-    Returns the set of lowercased package names (version specs stripped).
+    Version specifiers, extras, URL references, and environment markers are
+    stripped. Names are canonicalized (`[-_.]+` to `-`, then lowercased).
     """
-    match = re.search(
-        r"^# /// script\s*\n((?:#[^\n]*\n)*?)# ///",
-        source,
-        re.MULTILINE,
-    )
-    if not match:
+    meta = read_pep723_metadata(source)
+    if not meta or "dependencies" not in meta:
         return set()
-    block = match.group(1)
-    # Strip comment prefixes and join
-    stripped = "\n".join(line.lstrip("#").strip() for line in block.splitlines())
-    dep_match = re.search(r"dependencies\s*=\s*\[(.*)\]", stripped, re.DOTALL)
-    if not dep_match:
-        return set()
-    deps_block = dep_match.group(1)
-    deps: set[str] = set()
-    for m in re.finditer(r'"([^"]+)"', deps_block):
-        raw = m.group(1)
-        pkg = re.split(r"[>=<!\[;~]", raw)[0].strip().lower()
-        deps.add(pkg)
-    return deps
+    deps = meta["dependencies"]
+    if not isinstance(deps, list):
+        raise PEP723MetadataError("PEP 723 dependencies must be an array")
+    names: set[str] = set()
+    for item in deps:
+        if not isinstance(item, str):
+            raise PEP723MetadataError("PEP 723 dependency entries must be strings")
+        names.add(_dependency_name(item))
+    return names
 
 
-def extract_imports(source: str) -> set[str]:
-    """Extract all top-level package names from import statements in source."""
-    try:
-        tree = ast.parse(source)
-    except SyntaxError:
-        return set()
+def _imports_from_tree(tree: ast.AST) -> set[str]:
     modules: set[str] = set()
     for node in ast.walk(tree):
         if isinstance(node, ast.Import):
@@ -198,34 +269,63 @@ def extract_imports(source: str) -> set[str]:
     return modules
 
 
-def normalize_import_to_pkg(imp: str) -> str:
-    """Map an import name to the expected PyPI package name."""
-    if imp in IMPORT_TO_PKG:
-        return IMPORT_TO_PKG[imp].lower()
-    return imp.lower().replace("_", "-")
+def extract_imports(source: str) -> set[str]:
+    """Extract all top-level package names from import statements in source."""
+    try:
+        tree = ast.parse(_prepare_source(source))
+    except (SyntaxError, ValueError):
+        return set()
+    return _imports_from_tree(tree)
+
+
+def normalize_import_to_pkg(
+    imp: str,
+    extra_mappings: Mapping[str, str] | None = None,
+) -> str:
+    """Map an import name to the canonical PyPI package name."""
+    if extra_mappings and imp in extra_mappings:
+        raw = extra_mappings[imp]
+    elif imp in IMPORT_TO_PKG:
+        raw = IMPORT_TO_PKG[imp]
+    else:
+        raw = imp
+    return canonicalize_name(raw)
 
 
 def check_script(
     source: str,
     ignore_imports: frozenset[str] = frozenset(),
+    extra_mappings: Mapping[str, str] | None = None,
 ) -> list[str]:
     """Check a PEP 723 script for uncovered imports.
 
-    Returns a list of import names that are not covered by the declared
-    inline dependencies, stdlib, or the ignore set.
+    Returns import names that are not covered by the declared inline
+    dependencies, the standard library, or the ignore set.
+
+    Raises PEP723MetadataError when the block is invalid or the script
+    cannot be parsed, so a check is never reported as passed without
+    reading both the metadata and the import graph.
     """
-    declared = parse_pep723_deps(source)
-    imports = extract_imports(source)
+    prepared = _prepare_source(source)
+    declared = parse_pep723_deps(prepared)
+    try:
+        tree = ast.parse(prepared)
+    except (SyntaxError, ValueError) as exc:
+        raise PEP723MetadataError(
+            f"script is not valid Python; imports were not checked: {exc}"
+        ) from exc
     missing: list[str] = []
-    for imp in sorted(imports):
-        if imp in STDLIB:
+    for imp in sorted(_imports_from_tree(tree)):
+        if imp in STDLIB or imp in ignore_imports:
             continue
-        if imp in ignore_imports:
-            continue
-        expected_pkg = normalize_import_to_pkg(imp)
-        if expected_pkg not in declared and imp.lower() not in declared:
+        if normalize_import_to_pkg(imp, extra_mappings) not in declared:
             missing.append(imp)
     return missing
+
+
+def read_python_source(path: Path) -> str:
+    """Read a script as UTF-8, stripping a leading BOM."""
+    return path.read_text(encoding="utf-8-sig")
 
 
 def find_pep723_scripts(root: Path) -> list[Path]:
@@ -235,7 +335,7 @@ def find_pep723_scripts(root: Path) -> list[Path]:
         if "__pycache__" in py_file.parts:
             continue
         try:
-            content = py_file.read_text(encoding="utf-8")
+            content = read_python_source(py_file)
         except (OSError, UnicodeDecodeError):
             continue
         if has_pep723_block(content):

@@ -16,6 +16,9 @@ domain = "pytest-pep723.rgoswami.me"
 period = "30d"
 embed = false
 
+[scholarly]
+zenodo_records = ["19446512"]
+
 [output]
 format = "org"
 json = "docs/source/_static/stats.json"

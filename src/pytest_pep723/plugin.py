@@ -4,16 +4,20 @@ Automatically discovers Python files containing PEP 723 ``# /// script``
 metadata blocks and verifies that every import is covered by the declared
 inline dependencies.
 
-Configuration (pyproject.toml)::
+Configuration (``pyproject.toml``)::
 
-    [tool.pytest-pep723]
-    paths = ["src/mypkg"]          # directories to scan (required)
-    ignore_imports = ["mypkg"]     # imports to skip (internal packages, conda-only)
-    extra_mappings = {"gi" = "pygobject"}  # additional import->pkg mappings
+    [tool.pytest.ini_options]
+    pep723_paths = ["src/mypkg"]
+    pep723_ignore_imports = ["mypkg"]
+    pep723_extra_mappings = ["gi=pygobject"]
 
 Or via CLI::
 
     pytest --pep723-check --pep723-paths src/mypkg
+
+When ``pep723_paths`` / ``--pep723-paths`` is omitted, every ``.py`` file
+pytest already collects is eligible. Configured paths are scanned even when
+they sit outside pytest's ``testpaths`` or positional arguments.
 """
 
 from __future__ import annotations
@@ -24,9 +28,11 @@ from typing import TYPE_CHECKING
 import pytest
 
 from pytest_pep723.extract import (
-    IMPORT_TO_PKG,
+    PEP723MetadataError,
     check_script,
+    find_pep723_scripts,
     has_pep723_block,
+    read_python_source,
 )
 
 if TYPE_CHECKING:
@@ -89,13 +95,18 @@ def _get_ignore_imports(config: pytest.Config) -> frozenset[str]:
     return frozenset([*cli_ignore, *ini_ignore])
 
 
-def _apply_extra_mappings(config: pytest.Config) -> None:
-    """Register extra import->package mappings from ini config."""
+def _get_extra_mappings(config: pytest.Config) -> dict[str, str]:
+    """Read import=package mappings without mutating the built-in table."""
     mappings: Sequence[str] = config.getini("pep723_extra_mappings")
+    extra: dict[str, str] = {}
     for entry in mappings:
-        if "=" in entry:
-            imp, pkg = entry.split("=", 1)
-            IMPORT_TO_PKG[imp.strip()] = pkg.strip()
+        if "=" not in entry:
+            continue
+        imp, pkg = entry.split("=", 1)
+        imp, pkg = imp.strip(), pkg.strip()
+        if imp and pkg:
+            extra[imp] = pkg
+    return extra
 
 
 def pytest_configure(config: pytest.Config) -> None:
@@ -103,7 +114,29 @@ def pytest_configure(config: pytest.Config) -> None:
         "markers",
         "pep723: marks tests as PEP 723 inline script validation.",
     )
-    _apply_extra_mappings(config)
+
+
+def _collector_name(config: pytest.Config, path: Path) -> str:
+    resolved = path.resolve()
+    try:
+        relative = resolved.relative_to(Path(config.rootpath).resolve())
+    except ValueError:
+        relative = resolved
+    return relative.as_posix()
+
+
+def _scripts_under(root: Path) -> list[Path]:
+    if root.is_file():
+        if root.suffix != ".py":
+            return []
+        try:
+            content = read_python_source(root)
+        except (OSError, UnicodeDecodeError):
+            return []
+        return [root] if has_pep723_block(content) else []
+    if root.is_dir():
+        return find_pep723_scripts(root)
+    return []
 
 
 class PEP723File(pytest.File):
@@ -113,16 +146,19 @@ class PEP723File(pytest.File):
         self,
         *,
         ignore_imports: frozenset[str],
+        extra_mappings: dict[str, str],
         **kwargs,
     ) -> None:
         super().__init__(**kwargs)
         self._ignore_imports = ignore_imports
+        self._extra_mappings = extra_mappings
 
     def collect(self):
         yield PEP723Item.from_parent(
             self,
             name="pep723_deps",
             ignore_imports=self._ignore_imports,
+            extra_mappings=self._extra_mappings,
         )
 
 
@@ -133,20 +169,29 @@ class PEP723Item(pytest.Item):
         self,
         *,
         ignore_imports: frozenset[str],
+        extra_mappings: dict[str, str],
         **kwargs,
     ) -> None:
         super().__init__(**kwargs)
         self._ignore_imports = ignore_imports
+        self._extra_mappings = extra_mappings
         self.add_marker("pep723")
 
     def runtest(self) -> None:
-        source = self.path.read_text(encoding="utf-8")
-        missing = check_script(source, ignore_imports=self._ignore_imports)
+        source = read_python_source(self.path)
+        try:
+            missing = check_script(
+                source,
+                ignore_imports=self._ignore_imports,
+                extra_mappings=self._extra_mappings,
+            )
+        except PEP723MetadataError as exc:
+            raise PEP723MetadataError(f"{self.path}: {exc}") from exc
         if missing:
             raise PEP723DepError(self.path, missing)
 
     def repr_failure(self, excinfo, style=None):
-        if isinstance(excinfo.value, PEP723DepError):
+        if isinstance(excinfo.value, (PEP723DepError, PEP723MetadataError)):
             return str(excinfo.value)
         return super().repr_failure(excinfo, style)
 
@@ -191,16 +236,50 @@ def pytest_collect_file(
             return None
 
     try:
-        content = file_path.read_text(encoding="utf-8")
+        content = read_python_source(file_path)
     except (OSError, UnicodeDecodeError):
         return None
 
     if not has_pep723_block(content):
         return None
 
-    ignore_imports = _get_ignore_imports(config)
     return PEP723File.from_parent(
         parent,
         path=file_path,
-        ignore_imports=ignore_imports,
+        ignore_imports=_get_ignore_imports(config),
+        extra_mappings=_get_extra_mappings(config),
     )
+
+
+@pytest.hookimpl(tryfirst=True)
+def pytest_collection_modifyitems(session, config, items) -> None:
+    """Collect configured scripts pytest would not walk on its own.
+
+    ``pytest_collect_file`` only runs for files under the invocation args
+    or ``testpaths``. ``--pep723-paths`` is not a collection root, so a
+    project whose ``testpaths`` is ``tests`` never saw ``scripts/``.
+    """
+    if not config.getoption("pep723_check", False):
+        return
+    scan_paths = _get_config_paths(config)
+    if not scan_paths:
+        return
+    seen = {Path(item.path).resolve() for item in items if isinstance(item, PEP723Item)}
+    ignore_imports = _get_ignore_imports(config)
+    extra_mappings = _get_extra_mappings(config)
+    for root in scan_paths:
+        if not root.exists():
+            continue
+        for path in _scripts_under(root):
+            resolved = path.resolve()
+            if resolved in seen:
+                continue
+            seen.add(resolved)
+            collector = PEP723File.from_parent(
+                session,
+                path=resolved,
+                name=_collector_name(config, resolved),
+                ignore_imports=ignore_imports,
+                extra_mappings=extra_mappings,
+            )
+            items.extend(collector.collect())

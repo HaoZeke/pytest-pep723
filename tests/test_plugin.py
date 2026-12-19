@@ -168,3 +168,36 @@ class TestMarker:
         result = pytester.runpytest("--pep723-check", "-m", "pep723", "-v")
         result.stdout.fnmatch_lines(["*PASSED*"])
         assert result.ret == 0
+
+
+class TestPathsOutsideTestpaths:
+    def test_scan_path_is_not_limited_to_testpaths(self, pytester, bad_script_content):
+        """pep723_paths is scanned even when testpaths excludes it."""
+        tests = pytester.mkdir("tests")
+        (tests / "test_dummy.py").write_text("def test_ok():\n    assert True\n")
+        scripts = pytester.mkdir("scripts")
+        (scripts / "bad.py").write_text(bad_script_content)
+        pytester.makeini(
+            textwrap.dedent("""\
+            [pytest]
+            testpaths = tests
+            pep723_paths = scripts
+            """)
+        )
+        result = pytester.runpytest("--pep723-check", "-v")
+        result.stdout.fnmatch_lines(["*FAILED*"])
+        result.stdout.fnmatch_lines(["*numpy*"])
+        assert result.ret != 0
+
+    def test_bom_file_is_checked(self, pytester):
+        content = textwrap.dedent("""\
+            # /// script
+            # dependencies = ["click"]
+            # ///
+            import click
+        """)
+        path = pytester.path / "myscript.py"
+        path.write_bytes(b"\xef\xbb\xbf" + content.encode())
+        result = pytester.runpytest("--pep723-check", "-v")
+        result.stdout.fnmatch_lines(["*PASSED*"])
+        assert result.ret == 0
