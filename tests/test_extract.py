@@ -1,5 +1,6 @@
 """Tests for the extraction/parsing logic."""
 
+import os
 from pathlib import Path
 
 import pytest
@@ -9,9 +10,12 @@ from pytest_pep723.extract import (
     PEP723MetadataError,
     check_script,
     extract_imports,
+    find_pep723_scripts,
     has_pep723_block,
     normalize_import_to_pkg,
     parse_pep723_deps,
+    read_pep723_metadata,
+    read_python_source,
 )
 
 FIXTURES = Path(__file__).parent / "fixtures"
@@ -211,3 +215,108 @@ class TestCheckScript:
             "import click\n"
         )
         assert check_script(source) == []
+
+    def test_embedded_cr_does_not_invent_dependency(self):
+        """A lone CR inside an LF script must not become another TOML line.
+
+        ``_prepare_source`` used to rewrite every CR to LF, so a crafted
+        comment could declare a package the newline-oriented grammar never
+        contained. The import then looked covered.
+        """
+        source = (
+            '# /// script\n# x = 1 #\r# dependencies = ["numpy"]\n# ///\nimport numpy\n'
+        )
+        with pytest.raises(PEP723MetadataError):
+            check_script(source)
+
+    def test_cr_only_newlines_still_parse(self):
+        source = '# /// script\r# dependencies = ["click"]\r# ///\rimport click\r'
+        assert parse_pep723_deps(source) == {"click"}
+        assert check_script(source) == []
+
+    def test_false_environment_marker_does_not_cover_import(self):
+        source = (
+            "# /// script\n"
+            "# dependencies = [\"numpy; sys_platform == 'win32'\"]\n"
+            "# ///\n"
+            "import numpy\n"
+        )
+        assert parse_pep723_deps(source) == set()
+        assert check_script(source) == ["numpy"]
+
+    def test_true_environment_marker_covers_import(self):
+        source = (
+            "# /// script\n"
+            "# dependencies = [\"numpy; sys_platform != 'win32'\"]\n"
+            "# ///\n"
+            "import numpy\n"
+        )
+        assert parse_pep723_deps(source) == {"numpy"}
+        assert check_script(source) == []
+
+    def test_google_namespace_is_not_google_api_client(self):
+        covered = (
+            "# /// script\n"
+            '# dependencies = ["google-api-python-client"]\n'
+            "# ///\n"
+            "import googleapiclient\n"
+        )
+        assert check_script(covered) == []
+        leaked = (
+            "# /// script\n"
+            '# dependencies = ["google-api-python-client"]\n'
+            "# ///\n"
+            "from google.cloud import storage\n"
+        )
+        assert check_script(leaked) == ["google"]
+
+    def test_deeply_nested_toml_is_metadata_error(self):
+        nested = "[" * 800 + "1" + "]" * 800
+        source = f"# /// script\n# a = {nested}\n# ///\n"
+        with pytest.raises(PEP723MetadataError):
+            read_pep723_metadata(source)
+        assert has_pep723_block(source)
+
+
+class TestDiscoverySafety:
+    def test_symlink_to_outside_file_is_ignored(self, tmp_path: Path):
+        outside = tmp_path.parent / f"{tmp_path.name}-outside"
+        outside.mkdir()
+        try:
+            secret = outside / "secret.py"
+            secret.write_text(
+                '# /// script\n# dependencies = ["click"]\n# ///\nimport numpy\n'
+            )
+            root = tmp_path / "scripts"
+            root.mkdir()
+            (root / "ok.py").write_text(
+                '# /// script\n# dependencies = ["click"]\n# ///\nimport click\n'
+            )
+            (root / "also.py").symlink_to(root / "ok.py")
+            (root / "leak.py").symlink_to(secret)
+            assert find_pep723_scripts(root) == [root / "also.py", root / "ok.py"]
+        finally:
+            secret_parent = outside
+            if secret_parent.exists():
+                for child in secret_parent.iterdir():
+                    child.unlink()
+                secret_parent.rmdir()
+
+    def test_fifo_is_not_opened(self, tmp_path: Path):
+        os.mkfifo(tmp_path / "block.py")
+        ok = tmp_path / "ok.py"
+        ok.write_text('# /// script\n# dependencies = ["click"]\n# ///\nimport click\n')
+        assert find_pep723_scripts(tmp_path) == [ok]
+
+    def test_latin1_coding_cookie(self, tmp_path: Path):
+        path = tmp_path / "latin.py"
+        path.write_bytes(
+            b"# coding: latin-1\n"
+            b"# /// script\n"
+            b'# dependencies = ["click"]\n'
+            b"# ///\n"
+            b"import numpy\n"
+            b"# caf\xe9\n"
+        )
+        source = read_python_source(path)
+        assert "numpy" in check_script(source)

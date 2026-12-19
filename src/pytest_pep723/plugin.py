@@ -22,6 +22,7 @@ they sit outside pytest's ``testpaths`` or positional arguments.
 
 from __future__ import annotations
 
+import stat
 from pathlib import Path
 from typing import TYPE_CHECKING
 
@@ -76,16 +77,93 @@ def pytest_addoption(parser: pytest.Parser) -> None:
     )
 
 
+def _safe_resolve(path: Path) -> Path | None:
+    try:
+        return path.resolve()
+    except (OSError, RuntimeError):
+        return None
+
+
 def _get_config_paths(config: pytest.Config) -> list[Path]:
-    """Resolve scan paths from CLI options or ini config."""
+    """Resolve scan paths from CLI options or ini config.
+
+    Ini entries that resolve outside the project root are ignored. A
+    checked-in ``pep723_paths`` value must not walk the rest of the machine.
+    Explicit ``--pep723-paths`` arguments are kept, including paths outside
+    the root; those scripts get distinct node ids.
+    """
+    root = Path(config.rootpath).resolve()
     cli_paths = config.getoption("pep723_paths", [])
     if cli_paths:
-        return [Path(p).resolve() for p in cli_paths]
+        resolved: list[Path] = []
+        for raw in cli_paths:
+            path = _safe_resolve(Path(raw))
+            if path is not None:
+                resolved.append(path)
+        return resolved
     ini_paths = config.getini("pep723_paths")
-    if ini_paths:
-        root = config.rootpath
-        return [(root / p).resolve() for p in ini_paths]
-    return []
+    if not ini_paths:
+        return []
+    found: list[Path] = []
+    for raw in ini_paths:
+        path = _safe_resolve(root / raw)
+        if path is None:
+            continue
+        try:
+            path.relative_to(root)
+        except ValueError:
+            config.issue_config_time_warning(
+                pytest.PytestConfigWarning(
+                    f"pep723_paths entry {raw!r} is outside the project root "
+                    "and was ignored"
+                ),
+                stacklevel=2,
+            )
+            continue
+        found.append(path)
+    return found
+
+
+def _escapes_project(config: pytest.Config, file_path: Path) -> bool:
+    """True when a path inside the project resolves outside it.
+
+    Positional arguments that are already outside the root are not escapes:
+    the caller asked pytest to collect them. A symlink (or a directory
+    symlink pytest followed) whose lexical path is inside the project and
+    whose real path is not, is an escape.
+    """
+    root = Path(config.rootpath).resolve()
+    lexical = file_path if file_path.is_absolute() else file_path.absolute()
+    try:
+        lexical.relative_to(root)
+    except ValueError:
+        return False
+    resolved = _safe_resolve(file_path)
+    if resolved is None:
+        return True
+    try:
+        resolved.relative_to(root)
+    except ValueError:
+        return True
+    return False
+
+
+def _outside_root_nodeid(config: pytest.Config, path: Path) -> str | None:
+    """Absolute node id for a script that is not under rootpath.
+
+    Pytest otherwise shortens that path against another collection argument.
+    Two scripts named ``scripts/app.py`` then share one cache key, so
+    ``--lf`` reruns the one that passed.
+    """
+    root = Path(config.rootpath).resolve()
+    resolved = _safe_resolve(path)
+    if resolved is None:
+        return None
+    try:
+        resolved.relative_to(root)
+    except ValueError:
+        return resolved.as_posix()
+    return None
 
 
 def _get_ignore_imports(config: pytest.Config) -> frozenset[str]:
@@ -130,13 +208,13 @@ def _scripts_under(root: Path) -> list[Path]:
         if root.suffix != ".py":
             return []
         try:
+            if not stat.S_ISREG(root.stat().st_mode):
+                return []
             content = read_python_source(root)
         except (OSError, UnicodeDecodeError):
             return []
         return [root] if has_pep723_block(content) else []
-    if root.is_dir():
-        return find_pep723_scripts(root)
-    return []
+    return find_pep723_scripts(root)
 
 
 class PEP723File(pytest.File):
@@ -227,12 +305,16 @@ def pytest_collect_file(
         return None
     if file_path.suffix != ".py":
         return None
+    if _escapes_project(config, file_path):
+        return None
 
     # Check if file is under any configured scan path
     scan_paths = _get_config_paths(config)
     if scan_paths:
-        resolved = file_path.resolve()
-        if not any(resolved == sp or sp in resolved.parents for sp in scan_paths):
+        resolved = _safe_resolve(file_path)
+        if resolved is None or not any(
+            resolved == sp or sp in resolved.parents for sp in scan_paths
+        ):
             return None
 
     try:
@@ -243,12 +325,15 @@ def pytest_collect_file(
     if not has_pep723_block(content):
         return None
 
-    return PEP723File.from_parent(
-        parent,
-        path=file_path,
-        ignore_imports=_get_ignore_imports(config),
-        extra_mappings=_get_extra_mappings(config),
-    )
+    kwargs: dict[str, object] = {
+        "path": file_path,
+        "ignore_imports": _get_ignore_imports(config),
+        "extra_mappings": _get_extra_mappings(config),
+    }
+    nodeid = _outside_root_nodeid(config, file_path)
+    if nodeid is not None:
+        kwargs["nodeid"] = nodeid
+    return PEP723File.from_parent(parent, **kwargs)
 
 
 @pytest.hookimpl(tryfirst=True)
@@ -264,22 +349,32 @@ def pytest_collection_modifyitems(session, config, items) -> None:
     scan_paths = _get_config_paths(config)
     if not scan_paths:
         return
-    seen = {Path(item.path).resolve() for item in items if isinstance(item, PEP723Item)}
+    seen: set[Path] = set()
+    for item in items:
+        if isinstance(item, PEP723Item):
+            resolved_item = _safe_resolve(Path(item.path))
+            if resolved_item is not None:
+                seen.add(resolved_item)
     ignore_imports = _get_ignore_imports(config)
     extra_mappings = _get_extra_mappings(config)
     for root in scan_paths:
         if not root.exists():
             continue
         for path in _scripts_under(root):
-            resolved = path.resolve()
-            if resolved in seen:
+            resolved = _safe_resolve(path)
+            if resolved is None or resolved in seen:
+                continue
+            if _escapes_project(config, path):
                 continue
             seen.add(resolved)
-            collector = PEP723File.from_parent(
-                session,
-                path=resolved,
-                name=_collector_name(config, resolved),
-                ignore_imports=ignore_imports,
-                extra_mappings=extra_mappings,
-            )
+            kwargs: dict[str, object] = {
+                "path": resolved,
+                "name": _collector_name(config, resolved),
+                "ignore_imports": ignore_imports,
+                "extra_mappings": extra_mappings,
+            }
+            nodeid = _outside_root_nodeid(config, resolved)
+            if nodeid is not None:
+                kwargs["nodeid"] = nodeid
+            collector = PEP723File.from_parent(session, **kwargs)
             items.extend(collector.collect())

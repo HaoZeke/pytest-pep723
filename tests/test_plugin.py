@@ -1,6 +1,9 @@
 """Integration tests for the pytest plugin using pytester."""
 
+import os
+import shutil
 import textwrap
+from pathlib import Path
 
 import pytest
 
@@ -201,3 +204,103 @@ class TestPathsOutsideTestpaths:
         result = pytester.runpytest("--pep723-check", "-v")
         result.stdout.fnmatch_lines(["*PASSED*"])
         assert result.ret == 0
+
+
+def _outside_dir(pytester, name: str) -> Path:
+    path = pytester.path.parent / f"{pytester.path.name}-{name}"
+    if path.exists():
+        shutil.rmtree(path)
+    path.mkdir()
+    return path
+
+
+class TestPathAndCacheSafety:
+    def test_directory_symlink_is_not_checked(self, pytester):
+        """Collection must not follow a directory symlink out of the project."""
+        outside = _outside_dir(pytester, "dirlink")
+        try:
+            (outside / "bad.py").write_text(
+                textwrap.dedent("""\
+                    # /// script
+                    # dependencies = ["click"]
+                    # ///
+                    import numpy
+                """)
+            )
+            (pytester.path / "linked").symlink_to(outside, target_is_directory=True)
+            pytester.makepyfile(test_ok="def test_ok():\n    assert True\n")
+            result = pytester.runpytest("--pep723-check", "-q")
+            result.assert_outcomes(passed=1, failed=0)
+        finally:
+            shutil.rmtree(outside, ignore_errors=True)
+
+    def test_non_utf8_cookie_is_not_skipped(self, pytester):
+        path = pytester.path / "myscript.py"
+        path.write_bytes(
+            b"# coding: latin-1\n"
+            b"# /// script\n"
+            b'# dependencies = ["click"]\n'
+            b"# ///\n"
+            b"import numpy\n"
+            b"# caf\xe9\n"
+        )
+        result = pytester.runpytest("--pep723-check", "-q")
+        result.assert_outcomes(failed=1)
+        result.stdout.fnmatch_lines(["*numpy*"])
+
+    def test_ini_path_outside_root_is_ignored(self, pytester):
+        outside = _outside_dir(pytester, "ini")
+        try:
+            (outside / "bad.py").write_text(
+                textwrap.dedent("""\
+                    # /// script
+                    # dependencies = ["click"]
+                    # ///
+                    import numpy
+                """)
+            )
+            rel = Path(os.path.relpath(outside, pytester.path)).as_posix()
+            pytester.makeini(
+                textwrap.dedent(f"""\
+                    [pytest]
+                    pep723_paths =
+                        {rel}
+                """)
+            )
+            pytester.makepyfile(test_ok="def test_ok():\n    assert True\n")
+            result = pytester.runpytest("--pep723-check", "-q")
+            result.assert_outcomes(passed=1, failed=0)
+        finally:
+            shutil.rmtree(outside, ignore_errors=True)
+
+    def test_outside_argument_nodeid_does_not_collide(self, pytester):
+        """Same relative script paths must not share a pytest cache node id."""
+        outside = _outside_dir(pytester, "nodeid")
+        try:
+            (pytester.path / "pyproject.toml").write_text("[tool.pytest.ini_options]\n")
+            scripts = pytester.mkdir("scripts")
+            (scripts / "app.py").write_text(
+                textwrap.dedent("""\
+                    # /// script
+                    # dependencies = ["click"]
+                    # ///
+                    import click
+                """)
+            )
+            (outside / "scripts").mkdir()
+            (outside / "scripts" / "app.py").write_text(
+                textwrap.dedent("""\
+                    # /// script
+                    # dependencies = ["click"]
+                    # ///
+                    import numpy
+                """)
+            )
+            pytester.makepyfile(test_ok="def test_ok():\n    assert True\n")
+            args = ["--pep723-check", "-q", str(pytester.path), str(outside)]
+            first = pytester.runpytest(*args)
+            first.assert_outcomes(passed=2, failed=1)
+            rerun = pytester.runpytest("--lf", *args)
+            rerun.assert_outcomes(passed=0, failed=1)
+        finally:
+            shutil.rmtree(outside, ignore_errors=True)

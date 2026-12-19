@@ -3,8 +3,11 @@
 from __future__ import annotations
 
 import ast
+import os
 import re
+import stat
 import sys
+import tokenize
 from collections.abc import Mapping
 from pathlib import Path
 
@@ -13,6 +16,7 @@ try:
 except ModuleNotFoundError:  # Python 3.10
     import tomli as tomllib
 
+from packaging.markers import Marker, UndefinedComparison, UndefinedEnvironmentName
 from packaging.requirements import InvalidRequirement, Requirement
 from packaging.utils import canonicalize_name
 
@@ -40,7 +44,9 @@ IMPORT_TO_PKG: dict[str, str] = {
     "wx": "wxpython",
     "pkg_resources": "setuptools",
     "dateutil": "python-dateutil",
-    "google": "google-api-python-client",
+    # google-api-python-client imports as googleapiclient. The top-level
+    # ``google`` namespace is shared by many distributions.
+    "googleapiclient": "google-api-python-client",
     "IPython": "ipython",
     "skimage": "scikit-image",
     "mpl_toolkits": "matplotlib",
@@ -170,22 +176,39 @@ class PEP723MetadataError(ValueError):
 
 
 def _prepare_source(source: str) -> str:
-    """Drop a leading UTF-8 BOM and normalize CR/CRLF newlines to LF."""
+    """Drop a leading UTF-8 BOM and normalize whole-file newlines to LF.
+
+    CRLF is always a newline. A lone CR is a newline only in a CR-only file.
+    Rewriting an embedded CR inside an LF file splits one metadata line into
+    two and can invent a dependency the block does not contain.
+    """
     if source.startswith("\ufeff"):
         source = source[1:]
-    return source.replace("\r\n", "\n").replace("\r", "\n")
+    source = source.replace("\r\n", "\n")
+    if "\n" not in source:
+        source = source.replace("\r", "\n")
+    return source
 
 
 def _toml_from_block(content: str) -> str:
-    """Undo the `# ` comment prefix exactly as the spec describes."""
+    """Undo the `# ` comment prefix exactly as the spec describes.
+
+    Lines are split on ``\\n`` only. ``str.splitlines`` also breaks on
+    U+2028, VT, FF, and CR, which the PEP 723 grammar treats as ordinary
+    characters and which would strip a second ``#`` prefix.
+    """
     parts: list[str] = []
-    for line in content.splitlines(keepends=True):
-        if line.startswith("# "):
-            parts.append(line[2:])
-        elif line.startswith("#"):
-            parts.append(line[1:])
+    lines = content.split("\n")
+    if lines and lines[-1] == "":
+        lines = lines[:-1]
+    for raw in lines:
+        if raw.startswith("# "):
+            parts.append(raw[2:])
+        elif raw.startswith("#"):
+            parts.append(raw[1:])
         else:
             raise PEP723MetadataError("PEP 723 block contains a non-comment line")
+        parts.append("\n")
     return "".join(parts)
 
 
@@ -210,6 +233,8 @@ def read_pep723_metadata(source: str) -> dict[str, object] | None:
         data = tomllib.loads(_toml_from_block(matches[0].group("content")))
     except tomllib.TOMLDecodeError as exc:
         raise PEP723MetadataError(f"malformed PEP 723 TOML: {exc}") from exc
+    except RecursionError as exc:
+        raise PEP723MetadataError("PEP 723 TOML is too deeply nested") from exc
     if not isinstance(data, dict):
         raise PEP723MetadataError("PEP 723 script metadata must be a TOML table")
     return data
@@ -227,21 +252,38 @@ def has_pep723_block(source: str) -> bool:
         return True
 
 
-def _dependency_name(spec: str) -> str:
+def _marker_applies(marker: Marker) -> bool:
+    """Return whether a PEP 508 marker is true in this interpreter."""
+    try:
+        try:
+            # PEP 723 dependencies are requirements, not core metadata.
+            return bool(marker.evaluate(context="requirement"))
+        except TypeError:
+            return bool(marker.evaluate())
+    except (UndefinedComparison, UndefinedEnvironmentName) as exc:
+        raise PEP723MetadataError(f"unreadable environment marker: {exc}") from exc
+
+
+def _dependency_name(spec: str) -> str | None:
+    """Return the canonical name, or None when the marker excludes it."""
     try:
         requirement = Requirement(spec)
     except InvalidRequirement as exc:
         raise PEP723MetadataError(
             f"invalid PEP 508 dependency {spec!r}: {exc}"
         ) from exc
+    if requirement.marker is not None and not _marker_applies(requirement.marker):
+        return None
     return canonicalize_name(requirement.name)
 
 
 def parse_pep723_deps(source: str) -> set[str]:
     """Extract PEP 503 names from a PEP 723 script block.
 
-    Version specifiers, extras, URL references, and environment markers are
-    stripped. Names are canonicalized (`[-_.]+` to `-`, then lowercased).
+    Version specifiers, extras, and URL references are stripped. A requirement
+    whose environment marker is false here is omitted, because a script runner
+    will not install it. Names are canonicalized (`[-_.]+` to `-`, then
+    lowercased).
     """
     meta = read_pep723_metadata(source)
     if not meta or "dependencies" not in meta:
@@ -253,7 +295,9 @@ def parse_pep723_deps(source: str) -> set[str]:
     for item in deps:
         if not isinstance(item, str):
             raise PEP723MetadataError("PEP 723 dependency entries must be strings")
-        names.add(_dependency_name(item))
+        name = _dependency_name(item)
+        if name is not None:
+            names.add(name)
     return names
 
 
@@ -310,7 +354,7 @@ def check_script(
     declared = parse_pep723_deps(prepared)
     try:
         tree = ast.parse(prepared)
-    except (SyntaxError, ValueError) as exc:
+    except (SyntaxError, ValueError, RecursionError) as exc:
         raise PEP723MetadataError(
             f"script is not valid Python; imports were not checked: {exc}"
         ) from exc
@@ -324,15 +368,54 @@ def check_script(
 
 
 def read_python_source(path: Path) -> str:
-    """Read a script as UTF-8, stripping a leading BOM."""
-    return path.read_text(encoding="utf-8-sig")
+    """Read a script, honoring its encoding cookie and a leading BOM.
+
+    Invalid cookies fall back to UTF-8, which is the language default.
+    """
+    try:
+        with tokenize.open(path) as handle:
+            return handle.read()
+    except (SyntaxError, LookupError):
+        return path.read_text(encoding="utf-8-sig")
+
+
+def _is_regular_inside(path: Path, root: Path) -> bool:
+    """True when ``path`` is a regular file whose real path stays under ``root``.
+
+    Symlinks that resolve outside ``root`` are rejected before they are
+    opened. FIFOs and device nodes are not regular files; opening them can
+    block forever.
+    """
+    try:
+        resolved = path.resolve()
+        resolved.relative_to(root)
+        info = resolved.stat()
+    except (OSError, RuntimeError, ValueError):
+        return False
+    return stat.S_ISREG(info.st_mode)
 
 
 def find_pep723_scripts(root: Path) -> list[Path]:
-    """Recursively find .py files under root with PEP 723 script blocks."""
+    """Recursively find .py files under root with PEP 723 script blocks.
+
+    Directory symlinks are not followed. A file symlink is kept only when its
+    target is a regular file inside ``root``.
+    """
+    try:
+        root_resolved = root.resolve()
+    except (OSError, RuntimeError):
+        return []
+    if not root_resolved.is_dir():
+        return []
+    candidates: list[Path] = []
+    for dirpath, dirnames, filenames in os.walk(root_resolved, followlinks=False):
+        dirnames[:] = [name for name in dirnames if name != "__pycache__"]
+        for name in filenames:
+            if name.endswith(".py"):
+                candidates.append(Path(dirpath) / name)
     scripts: list[Path] = []
-    for py_file in sorted(root.rglob("*.py")):
-        if "__pycache__" in py_file.parts:
+    for py_file in candidates:
+        if not _is_regular_inside(py_file, root_resolved):
             continue
         try:
             content = read_python_source(py_file)
@@ -340,4 +423,5 @@ def find_pep723_scripts(root: Path) -> list[Path]:
             continue
         if has_pep723_block(content):
             scripts.append(py_file)
+    scripts.sort()
     return scripts
