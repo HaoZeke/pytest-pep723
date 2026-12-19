@@ -4,6 +4,15 @@ Changelog
 
 .. towncrier release notes start
 
+pytest-pep723 0.1.2 (2026-12-19)
+================================
+
+Fixed
+-----
+
+- Confine PEP 723 script discovery to the repository root, evaluate PEP 508 environment markers, and harden script/metadata parsing.
+- Handle UTF-8 BOM, non-testpaths collection, and package metadata edge cases.
+
 pytest-pep723 0.1.1 (2026-12-17)
 ================================
 

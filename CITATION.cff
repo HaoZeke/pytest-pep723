@@ -2,8 +2,8 @@ cff-version: 1.2.0
 message: If you use this software, please cite it as below.
 type: software
 title: pytest-pep723
-version: "0.1.1"
-date-released: "2026-12-17"
+version: "0.1.2"
+date-released: "2026-12-19"
 abstract: Pytest plugin to verify PEP 723 inline script metadata covers all imports.
 authors:
   - family-names: Goswami
