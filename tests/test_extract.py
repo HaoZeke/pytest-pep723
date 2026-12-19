@@ -316,7 +316,7 @@ class TestDiscoverySafety:
             b'# dependencies = ["click"]\n'
             b"# ///\n"
             b"import numpy\n"
-            b"# caf\xe9\n"
+            b"# na\xefve\n"
         )
         source = read_python_source(path)
         assert "numpy" in check_script(source)

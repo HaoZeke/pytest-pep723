@@ -87,7 +87,7 @@ for imp, pkg in sorted(IMPORT_TO_PKG.items()):
 | `cv2` | `opencv-python` |
 | `dateutil` | `python-dateutil` |
 | `gi` | `pygobject` |
-| `google` | `google-api-python-client` |
+| `googleapiclient` | `google-api-python-client` |
 | `mpl_toolkits` | `matplotlib` |
 | `pkg_resources` | `setuptools` |
 | `resvg` | `resvg-py` |

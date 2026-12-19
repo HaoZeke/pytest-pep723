@@ -242,7 +242,7 @@ class TestPathAndCacheSafety:
             b'# dependencies = ["click"]\n'
             b"# ///\n"
             b"import numpy\n"
-            b"# caf\xe9\n"
+            b"# na\xefve\n"
         )
         result = pytester.runpytest("--pep723-check", "-q")
         result.assert_outcomes(failed=1)
