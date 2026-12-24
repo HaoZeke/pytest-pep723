@@ -18,32 +18,38 @@ Machine-readable snapshot (including longitudinal history): [[https://pytest-pep
      - Value
      - Scope
    * - **Total Downloads**
-     - **3,985**
-     - PyPI + GitHub
+     - **4,698**
+     - PyPI + GitHub + Zenodo
    * - **GitHub Community**
      - **3 stars | 0 forks**
-     - 1 releases (v0.1.0)
+     - 2 releases (v0.1.2)
    * - **Scholarly Citations**
      - **0**
      - 0 tracked DOI(s)
    * - **Distribution Channels**
      - **2 channels**
-     - PyPI + GitHub
+     - PyPI + GitHub + Zenodo
 
 .. figure:: /_static/adoption_summary.svg
    :alt: Bar chart of pytest-pep723 cumulative downloads by distribution channel
    :align: center
    :width: 100%
 
-   Cumulative tracked downloads as of 2026-12-14 UTC (updated weekly via GitHub Actions).
+   Cumulative tracked downloads as of 2026-12-21 UTC (updated weekly via GitHub Actions).
 #+end_export
 
 * Package Registries & Releases
 
 | Channel | Package / Artifact | Latest | Total Downloads | Recent / Notes |
 |---------+--------------------+--------+-----------------+----------------|
-| [[https://pypi.org/project/pytest-pep723/][PyPI]] | =pytest-pep723= | =0.1.0= | 3,985 | 1,282 (30d), 1 releases |
-| [[https://github.com/HaoZeke/pytest-pep723/releases][GitHub Releases]] | =Release assets & installers= | =v0.1.0= | 0 | 1 tagged releases |
+| [[https://pypi.org/project/pytest-pep723/][PyPI]] | =pytest-pep723= | =0.1.2= | 4,688 | 1,909 (30d), 2 releases |
+| [[https://github.com/HaoZeke/pytest-pep723/releases][GitHub Releases]] | =Release assets & installers= | =v0.1.2= | 2 | 2 tagged releases |
+
+* Scholarly Impact & Reproducibility Archives
+
+| Source | Identifier | Citations / Downloads | Views / Notes |
+|--------+------------+-----------------------+---------------|
+| Zenodo Archive | [[https://doi.org/10.5281/zenodo.19446512][doi:10.5281/zenodo.19446512]] | 8 unique downloads | 54 unique views |
 
 * Documentation Traffic
 
@@ -52,4 +58,4 @@ Documentation pages on =pytest-pep723.rgoswami.me= use cookieless, privacy-respe
 * Updating These Statistics
 
 This page and =docs/source/_static/stats.json= are regenerated automatically each week by =.github/workflows/update_stats.yml= using =TurtleTech-ehf/meerkat=.
-Last updated: *2026-12-14T23:37:16Z*.
+Last updated: *2026-12-21T13:37:49Z*.
