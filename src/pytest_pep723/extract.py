@@ -191,7 +191,7 @@ def _prepare_source(source: str) -> str:
 
 
 def _toml_from_block(content: str) -> str:
-    """Undo the `# ` comment prefix exactly as the spec describes.
+    """Strip the leading ``#`` and one space, if present, from each line.
 
     Lines are split on ``\\n`` only. ``str.splitlines`` also breaks on
     U+2028, VT, FF, and CR, which the PEP 723 grammar treats as ordinary
@@ -213,10 +213,10 @@ def _toml_from_block(content: str) -> str:
 
 
 def read_pep723_metadata(source: str) -> dict[str, object] | None:
-    """Return the `script` TOML table, or None when no block is present.
+    """Return the ``script`` TOML table, or ``None`` when no block is present.
 
-    Raises PEP723MetadataError for multiple `script` blocks or TOML that
-    `tomllib` rejects. Unclosed blocks are ignored, matching the spec.
+    Raise ``PEP723MetadataError`` for multiple ``script`` blocks or TOML that
+    ``tomllib`` rejects. Ignore unclosed blocks as PEP 723 requires.
     """
     matches = [
         match
@@ -282,8 +282,8 @@ def parse_pep723_deps(source: str) -> set[str]:
 
     Version specifiers, extras, and URL references are stripped. A requirement
     whose environment marker is false here is omitted, because a script runner
-    will not install it. Names are canonicalized (`[-_.]+` to `-`, then
-    lowercased).
+    will not install it. Canonical names are lowercase, with each run of
+    hyphens, underscores and periods replaced by a single hyphen.
     """
     meta = read_pep723_metadata(source)
     if not meta or "dependencies" not in meta:
