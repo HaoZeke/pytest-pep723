@@ -1,0 +1,14 @@
+#+title: Page not found
+#+language: en
+#+options: toc:nil num:nil author:nil date:nil creator:nil html-postamble:nil html-preamble:nil html-style:nil html-scripts:nil
+#+html_doctype: html5
+#+html_head: <meta name="robots" content="noindex,follow">
+#+html_head: <style>html {color-scheme:light dark} body {margin:10vh auto;padding:0 1.5rem;max-width:38rem;font:1.125rem/1.6 system-ui,sans-serif} a {text-underline-offset:.18em} li {margin-block:.6rem}</style>
+
+This address has no page in the [[https://pytest-pep723.rgoswami.me/][pytest-pep723 manual]]. Check the spelling or choose a chapter.
+
+- [[https://pytest-pep723.rgoswami.me/howto/install][Install the plugin]]
+- [[https://pytest-pep723.rgoswami.me/quickstart][Check a script]]
+- [[https://pytest-pep723.rgoswami.me/reference/configuration][Look up a configuration option]]
+
+[[https://scimap.rgoswami.me/docs#pytest-pep723][Find this project on SciMap]]

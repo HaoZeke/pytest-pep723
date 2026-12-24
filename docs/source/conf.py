@@ -172,4 +172,4 @@ html_baseurl = "https://pytest-pep723.rgoswami.me/"
 
 # -- Discoverability and SEO -------------------------------------------------
 sitemap_url_scheme = "{link}"
-html_extra_path = ["robots.txt", "llms.txt", "llms-full.txt"]
+html_extra_path = ["robots.txt", "llms.txt", "llms-full.txt", "404.html"]
