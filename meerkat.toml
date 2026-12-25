@@ -10,8 +10,9 @@ repo = "HaoZeke/pytest-pep723"
 pypi = ["pytest-pep723"]
 
 [antics]
+site_token = "e76fa966b57d4498b0933f50a66457c2"
 mode = "dashboard"
-share_token = ""
+share_token = "7ccbbad6-ff1a-4b0f-9fef-caaeffa7cd6b"
 domain = "pytest-pep723.rgoswami.me"
 period = "30d"
 embed = false
