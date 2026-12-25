@@ -1,11 +1,5 @@
 #+TITLE: Installation
-#+OPTIONS: toc:nil todo:nil num:nil author:nil title:nil ^:nil
-
-#+begin_export rst
-============
-Installation
-============
-#+end_export
+#+OPTIONS: toc:nil todo:nil num:nil author:nil ^:nil
 
 * With uv (recommended)
 

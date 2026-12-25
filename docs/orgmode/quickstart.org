@@ -1,11 +1,5 @@
 #+TITLE: Quickstart
-#+OPTIONS: toc:nil todo:nil num:nil author:nil title:nil ^:nil
-
-#+begin_export rst
-==========
-Quickstart
-==========
-#+end_export
+#+OPTIONS: toc:nil todo:nil num:nil author:nil ^:nil
 
 This page walks through the main features of ~pytest-pep723~ with
 minimal examples.

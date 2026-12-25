@@ -1,11 +1,5 @@
 #+TITLE: FAQ
-#+OPTIONS: toc:nil todo:nil num:nil author:nil title:nil ^:nil
-
-#+begin_export rst
-===
-FAQ
-===
-#+end_export
+#+OPTIONS: toc:nil todo:nil num:nil author:nil ^:nil
 
 * Why does the plugin not run without ~--pep723-check~?
 

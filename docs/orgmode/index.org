@@ -1,14 +1,6 @@
 #+TITLE: ~pytest-pep723~
 #+AUTHOR: [[https://rgoswami.me][Rohit Goswami]]
-#+OPTIONS: toc:nil todo:nil num:nil author:nil title:nil ^:nil
-
-#+begin_export rst
-=================
-``pytest-pep723``
-=================
-
-:Author: `Rohit Goswami <https://rgoswami.me>`_
-#+end_export
+#+OPTIONS: toc:nil todo:nil num:nil author:nil ^:nil
 
 * Overview
 

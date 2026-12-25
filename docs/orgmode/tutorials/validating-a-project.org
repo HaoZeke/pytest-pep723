@@ -1,11 +1,5 @@
 #+TITLE: Tutorial: Validating a Real Project
-#+OPTIONS: toc:nil todo:nil num:nil author:nil title:nil ^:nil
-
-#+begin_export rst
-====================================
-Tutorial: Validating a Real Project
-====================================
-#+end_export
+#+OPTIONS: toc:nil todo:nil num:nil author:nil ^:nil
 
 This tutorial walks through adding ~pytest-pep723~ to a project that
 uses PEP 723 inline script metadata with a ~uv~-based dispatcher.

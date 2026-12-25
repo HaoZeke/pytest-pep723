@@ -1,11 +1,5 @@
 #+TITLE: Documentation Standards
-#+OPTIONS: toc:nil todo:nil num:nil author:nil title:nil ^:nil
-
-#+begin_export rst
-=======================
-Documentation Standards
-=======================
-#+end_export
+#+OPTIONS: toc:nil todo:nil num:nil author:nil ^:nil
 
 * Authoring with Org-mode
 
@@ -47,9 +41,7 @@ inside RST export blocks.
 * Local Build
 
 #+begin_src bash
-# Full pipeline: org -> rst -> sphinx
-cd docs && emacs --batch --load export.el
-sphinx-build docs/source/ docs/build
+pixi run -e docs docbld
 #+end_src
 
 Serve locally:

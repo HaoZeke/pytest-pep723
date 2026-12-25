@@ -1,11 +1,5 @@
 #+TITLE: Import Mappings
-#+OPTIONS: toc:nil todo:nil num:nil author:nil title:nil ^:nil
-
-#+begin_export rst
-===============
-Import Mappings
-===============
-#+end_export
+#+OPTIONS: toc:nil todo:nil num:nil author:nil ^:nil
 
 The plugin maps import names to PyPI package names automatically.
 By default, it converts underscores to dashes (e.g. ~my_package~ ->
@@ -55,7 +49,7 @@ PyPI name, a built-in mapping table is used.
      - ``python-dateutil``
    * - ``gi``
      - ``pygobject``
-   * - ``google``
+   * - ``googleapiclient``
      - ``google-api-python-client``
    * - ``mpl_toolkits``
      - ``matplotlib``

@@ -1,11 +1,5 @@
 #+TITLE: Configuration Reference
-#+OPTIONS: toc:nil todo:nil num:nil author:nil title:nil ^:nil
-
-#+begin_export rst
-=======================
-Configuration Reference
-=======================
-#+end_export
+#+OPTIONS: toc:nil todo:nil num:nil author:nil ^:nil
 
 * CLI Options
 
