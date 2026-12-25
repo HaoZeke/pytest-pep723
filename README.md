@@ -1,5 +1,11 @@
 # pytest-pep723
 
+[![Tests](https://github.com/HaoZeke/pytest-pep723/actions/workflows/ci.yml/badge.svg)](https://github.com/HaoZeke/pytest-pep723/actions/workflows/ci.yml)
+[![PyPI](https://img.shields.io/pypi/v/pytest-pep723)](https://pypi.org/project/pytest-pep723/)
+[![Python](https://img.shields.io/pypi/pyversions/pytest-pep723)](https://pypi.org/project/pytest-pep723/)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.19446512.svg)](https://doi.org/10.5281/zenodo.19446512)
+
 A pytest plugin that verifies [PEP 723](https://peps.python.org/pep-0723/)
 inline script metadata covers all imports.
 
@@ -14,7 +20,7 @@ When you use `uv run` to dispatch scripts with inline metadata blocks like:
 # ///
 ```
 
-...only the declared dependencies are available at runtime. If you add an
+only the declared dependencies are available at runtime. If you add an
 `import readcon` but forget to add `readcon` to the deps block, the script
 fails at dispatch time. This plugin catches those gaps statically.
 
@@ -64,7 +70,29 @@ For every `.py` file under the configured paths that contains a
 
 - Handles multi-line and single-line dependency formats
 - Supports all version operators (`>=`, `~=`, `[extras]`, etc.)
-- Built-in mapping for 20+ packages where import name differs from pip name
+- [Built-in mapping](https://pytest-pep723.rgoswami.me/reference/import-mappings.html) for 20+ packages where import name differs from pip name
 - Configurable ignore list for internal packages and conda-only deps
 - Custom import-to-package mappings via `pep723_extra_mappings`
 - Registers a `pep723` marker for selective test runs
+
+## Layout
+
+- `src/pytest_pep723/`: the plugin, with the parser of the metadata and the table of import names
+- `tests/`: the test suite and its example scripts
+- `docs/orgmode/`: the sources of [the manual](https://pytest-pep723.rgoswami.me)
+
+## Contributing
+
+```bash
+git clone https://github.com/HaoZeke/pytest-pep723
+cd pytest-pep723
+uv sync
+uv run pytest -v
+uv run ruff check .
+```
+
+Releases follow the [shared guide](https://github.com/stackhands/.github/blob/main/RELEASING.md).
+
+## License
+
+MIT
