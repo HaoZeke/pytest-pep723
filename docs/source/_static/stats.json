@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "updated_utc": "2026-12-21T13:37:49Z",
+  "updated_utc": "2026-12-28T14:55:36Z",
   "project": {
     "name": "pytest-pep723",
     "slug": "pytest-pep723",
@@ -14,12 +14,12 @@
       "url": "https://pypi.org/project/pytest-pep723/",
       "latest_version": "0.1.2",
       "releases": 2,
-      "last_day": 137,
-      "last_week": 714,
-      "last_month": 1909,
-      "downloads": 4688,
+      "last_day": 1,
+      "last_week": 231,
+      "last_month": 1780,
+      "downloads": 4822,
       "status": "ok",
-      "fetched_at": "2026-12-21T13:37:49Z"
+      "fetched_at": "2026-12-28T14:55:36Z"
     }
   },
   "conda_forge": {},
@@ -34,10 +34,10 @@
     "open_issues": 0,
     "release_count": 2,
     "latest_tag": "v0.1.2",
-    "release_downloads": 2,
+    "release_downloads": 3,
     "contributors": 2,
     "status": "ok",
-    "fetched_at": "2026-12-21T13:37:49Z"
+    "fetched_at": "2026-12-28T14:55:36Z"
   },
   "scholarly": {
     "works": [],
@@ -47,17 +47,17 @@
         "doi": "10.5281/zenodo.19446512",
         "label": "Zenodo Archive",
         "note": "",
-        "unique_downloads": 8,
-        "unique_views": 54,
+        "unique_downloads": 9,
+        "unique_views": 57,
         "status": "ok",
-        "fetched_at": "2026-12-21T13:37:49Z"
+        "fetched_at": "2026-12-28T14:55:36Z"
       }
     ],
     "total_citations": 0,
-    "zenodo_downloads": 8,
-    "zenodo_views": 54,
+    "zenodo_downloads": 9,
+    "zenodo_views": 57,
     "status": "ok",
-    "fetched_at": "2026-12-21T13:37:49Z"
+    "fetched_at": "2026-12-28T14:55:36Z"
   },
   "antics": {
     "mode": "dashboard",
@@ -71,16 +71,16 @@
     "top_sources": [],
     "top_countries": [],
     "status": "ok",
-    "fetched_at": "2026-12-21T13:37:49Z"
+    "fetched_at": "2026-12-28T14:55:36Z"
   },
   "ecosystems": [],
   "totals": {
-    "all_downloads": 4698,
+    "all_downloads": 4834,
     "crates_downloads": 0,
-    "pypi_downloads": 4688,
+    "pypi_downloads": 4822,
     "conda_forge_downloads": 0,
-    "github_release_downloads": 2,
-    "zenodo_downloads": 8,
+    "github_release_downloads": 3,
+    "zenodo_downloads": 9,
     "citations": 0
   },
   "history": [
@@ -115,6 +115,18 @@
       "pypi_downloads": 4688,
       "conda_forge_downloads": 0,
       "github_releases": 2,
+      "github_stars": 3,
+      "citations": 0,
+      "antics_visitor_days": 0,
+      "antics_pageviews": 0
+    },
+    {
+      "date": "2026-12-28",
+      "all_downloads": 4834,
+      "crates_downloads": 0,
+      "pypi_downloads": 4822,
+      "conda_forge_downloads": 0,
+      "github_releases": 3,
       "github_stars": 3,
       "citations": 0,
       "antics_visitor_days": 0,
