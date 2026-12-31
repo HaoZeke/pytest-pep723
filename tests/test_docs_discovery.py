@@ -9,7 +9,6 @@ import shutil
 from pathlib import Path
 from types import SimpleNamespace
 
-
 REPO_ROOT = Path(__file__).resolve().parents[1]
 DOCS_SOURCE = REPO_ROOT / "docs" / "source"
 
@@ -33,7 +32,8 @@ def test_discovery_source_files_declare_signals_and_headers():
 
     guide = (DOCS_SOURCE / "llms.txt").read_text(encoding="utf-8")
     assert "https://scimap.rgoswami.me/" in guide
-    assert "https://pytest-pep723.rgoswami.me/.well-known/agent-skills/index.json" in guide
+    skills_url = "https://pytest-pep723.rgoswami.me/.well-known/agent-skills/index.json"
+    assert skills_url in guide
 
 
 def test_write_discovery_artifacts_emits_verified_digests(tmp_path: Path):
@@ -59,7 +59,8 @@ def test_write_discovery_artifacts_emits_verified_digests(tmp_path: Path):
     skills_path = tmp_path / ".well-known" / "agent-skills" / "index.json"
     assert skills_path.is_file()
     payload = json.loads(skills_path.read_text(encoding="utf-8"))
-    assert payload["$schema"] == "https://schemas.agentskills.io/discovery/0.2.0/schema.json"
+    expected_schema = "https://schemas.agentskills.io/discovery/0.2.0/schema.json"
+    assert payload["$schema"] == expected_schema
     assert len(payload["skills"]) == 2
     for entry in payload["skills"]:
         assert entry["type"] == "guide"

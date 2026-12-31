@@ -246,7 +246,10 @@ def _org_to_markdown(text: str, base_url: str) -> str:
                 out.append(raw.replace("+", "|"))
                 continue
             converted = _inline_org_to_markdown(raw, base_url)
-            out.append(f"> {converted}" if in_quote and converted.strip() else converted)
+            if in_quote and converted.strip():
+                out.append(f"> {converted}")
+            else:
+                out.append(converted)
         elif in_src:
             if low.startswith("#+end_src"):
                 out.append("```")
@@ -330,7 +333,10 @@ def _write_discovery_artifacts(app, exception):
         (
             "pytest-pep723-guide",
             "llms.txt",
-            "Install, CLI flags, pyproject.toml configuration, and ecosystem links for pytest-pep723.",
+            (
+                "Install, CLI flags, pyproject.toml configuration, "
+                "and ecosystem links for pytest-pep723."
+            ),
         ),
         (
             "pytest-pep723-full-reference",
