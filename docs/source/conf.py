@@ -329,44 +329,69 @@ def _write_discovery_artifacts(app, exception):
         encoding="utf-8",
     )
 
-    candidates = [
-        (
-            "pytest-pep723-guide",
-            "llms.txt",
-            (
-                "Install, CLI flags, pyproject.toml configuration, "
-                "and ecosystem links for pytest-pep723."
-            ),
-        ),
-        (
-            "pytest-pep723-full-reference",
-            "llms-full.txt",
-            "Complete concatenated pytest-pep723 documentation manual in Markdown.",
-        ),
-    ]
-    skills = []
-    for name, rel_path, description in candidates:
-        file_path = out_dir / rel_path
-        if not file_path.is_file():
-            continue
-        digest = hashlib.sha256(file_path.read_bytes()).hexdigest()
-        skills.append(
-            {
-                "name": name,
-                "type": "guide",
-                "description": description,
-                "url": f"{base_url}/{rel_path}",
-                "digest": f"sha256:{digest}",
-            }
-        )
+    skill_slug = "pytest-pep723"
+    skill_desc = (
+        "Look up pytest-pep723 installation, CLI flags, pyproject.toml configuration, "
+        "and PEP 723 script testing workflows."
+    )
+    skill_md = "\n".join(
+        [
+            "---",
+            f"name: {skill_slug}",
+            f"description: {skill_desc}",
+            "version: 1.0.0",
+            "---",
+            "",
+            "# pytest-pep723 Guide",
+            "",
+            "Use this skill when running pytest suites against PEP 723 inline-metadata Python scripts.",
+            "",
+            "## Discovery endpoints",
+            "",
+            f"- Concise guide: `{base_url}/llms.txt`",
+            f"- Full manual: `{base_url}/llms-full.txt`",
+            f"- Security contact (RFC 9116): `{base_url}/.well-known/security.txt`",
+            f"- Citation metadata: `{base_url}/CITATION.cff`",
+            f"- CodeMeta JSON-LD: `{base_url}/codemeta.json`",
+            "",
+            "## Content negotiation",
+            "",
+            f"Request public pages on `{base_url}/` with `Accept: text/markdown` to receive Markdown with `x-markdown-tokens`, `Vary: Accept`, `Content-Signal`, and RFC 8288 `Link` headers.",
+            "",
+        ]
+    )
     well_known = out_dir / ".well-known" / "agent-skills"
-    well_known.mkdir(parents=True, exist_ok=True)
+    skill_dir = well_known / skill_slug
+    skill_dir.mkdir(parents=True, exist_ok=True)
+    skill_path = skill_dir / "SKILL.md"
+    skill_path.write_text(skill_md, encoding="utf-8")
+    digest = hashlib.sha256(skill_path.read_bytes()).hexdigest()
     payload = {
         "$schema": "https://schemas.agentskills.io/discovery/0.2.0/schema.json",
-        "skills": skills,
+        "skills": [
+            {
+                "name": skill_slug,
+                "type": "skill-md",
+                "description": skill_desc,
+                "url": f"{base_url}/.well-known/agent-skills/{skill_slug}/SKILL.md",
+                "digest": f"sha256:{digest}",
+            }
+        ],
     }
     (well_known / "index.json").write_text(
         json.dumps(payload, ensure_ascii=False, indent=2) + "\n",
+        encoding="utf-8",
+    )
+    (out_dir / ".well-known" / "security.txt").write_text(
+        "\n".join(
+            [
+                "Contact: mailto:rgoswami@ieee.org",
+                "Expires: 2027-12-31T23:59:59.000Z",
+                "Preferred-Languages: en",
+                f"Canonical: {base_url}/.well-known/security.txt",
+                "",
+            ]
+        ),
         encoding="utf-8",
     )
 

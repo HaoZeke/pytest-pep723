@@ -58,12 +58,13 @@ def test_write_discovery_artifacts_emits_verified_digests(tmp_path: Path):
 
     skills_path = tmp_path / ".well-known" / "agent-skills" / "index.json"
     assert skills_path.is_file()
+    assert (tmp_path / ".well-known" / "security.txt").is_file()
     payload = json.loads(skills_path.read_text(encoding="utf-8"))
     expected_schema = "https://schemas.agentskills.io/discovery/0.2.0/schema.json"
     assert payload["$schema"] == expected_schema
-    assert len(payload["skills"]) == 2
+    assert len(payload["skills"]) == 1
     for entry in payload["skills"]:
-        assert entry["type"] == "guide"
+        assert entry["type"] == "skill-md"
         rel = entry["url"].removeprefix("https://pytest-pep723.rgoswami.me/")
         expected = hashlib.sha256((tmp_path / rel).read_bytes()).hexdigest()
         assert entry["digest"] == f"sha256:{expected}"
