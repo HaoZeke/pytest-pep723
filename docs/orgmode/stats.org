@@ -18,7 +18,7 @@ Machine-readable snapshot (including longitudinal history): [[https://pytest-pep
      - Value
      - Scope
    * - **Total Downloads**
-     - **4,698**
+     - **4,834**
      - PyPI + GitHub + Zenodo
    * - **GitHub Community**
      - **3 stars | 0 forks**
@@ -35,21 +35,21 @@ Machine-readable snapshot (including longitudinal history): [[https://pytest-pep
    :align: center
    :width: 100%
 
-   Cumulative tracked downloads as of 2026-12-21 UTC (updated weekly via GitHub Actions).
+   Cumulative tracked downloads as of 2026-12-28 UTC (updated weekly via GitHub Actions).
 #+end_export
 
 * Package Registries & Releases
 
 | Channel | Package / Artifact | Latest | Total Downloads | Recent / Notes |
 |---------+--------------------+--------+-----------------+----------------|
-| [[https://pypi.org/project/pytest-pep723/][PyPI]] | =pytest-pep723= | =0.1.2= | 4,688 | 1,909 (30d), 2 releases |
-| [[https://github.com/HaoZeke/pytest-pep723/releases][GitHub Releases]] | =Release assets & installers= | =v0.1.2= | 2 | 2 tagged releases |
+| [[https://pypi.org/project/pytest-pep723/][PyPI]] | =pytest-pep723= | =0.1.2= | 4,822 | 1,780 (30d), 2 releases |
+| [[https://github.com/HaoZeke/pytest-pep723/releases][GitHub Releases]] | =Release assets & installers= | =v0.1.2= | 3 | 2 tagged releases |
 
 * Scholarly Impact & Reproducibility Archives
 
 | Source | Identifier | Citations / Downloads | Views / Notes |
 |--------+------------+-----------------------+---------------|
-| Zenodo Archive | [[https://doi.org/10.5281/zenodo.19446512][doi:10.5281/zenodo.19446512]] | 8 unique downloads | 54 unique views |
+| Zenodo Archive | [[https://doi.org/10.5281/zenodo.19446512][doi:10.5281/zenodo.19446512]] | 9 unique downloads | 57 unique views |
 
 * Documentation Traffic
 
@@ -58,4 +58,4 @@ Documentation pages on =pytest-pep723.rgoswami.me= use cookieless, privacy-respe
 * Updating These Statistics
 
 This page and =docs/source/_static/stats.json= are regenerated automatically each week by =.github/workflows/update_stats.yml= using =TurtleTech-ehf/meerkat=.
-Last updated: *2026-12-21T13:37:49Z*.
+Last updated: *2026-12-28T14:55:36Z*.
