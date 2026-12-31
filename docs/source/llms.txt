@@ -1,10 +1,46 @@
 # pytest-pep723
 
-> Pytest plugin for running and testing PEP 723 inline-script-metadata Python scripts.
+> Pytest plugin that statically verifies PEP 723 inline script metadata (`# /// script`) covers every third-party import in Python scripts.
+
+## Quick Start
+
+Install as a development dependency:
+
+```bash
+uv add --group dev pytest-pep723
+# or: pip install pytest-pep723
+```
+
+Run against PEP 723 scripts:
+
+```bash
+pytest --pep723-check --pep723-paths src/mypkg
+```
+
+Configure defaults in `pyproject.toml`:
+
+```toml
+[tool.pytest.ini_options]
+pep723_paths = ["src/mypkg"]
+pep723_ignore_imports = ["mypkg", "internal_helpers"]
+pep723_extra_mappings = ["gi=pygobject"]
+```
 
 ## Key Links
 
 - Documentation: https://pytest-pep723.rgoswami.me/
+- Full technical manual (Markdown): https://pytest-pep723.rgoswami.me/llms-full.txt
+- Agent Skills discovery index: https://pytest-pep723.rgoswami.me/.well-known/agent-skills/index.json
 - Repository: https://github.com/HaoZeke/pytest-pep723
-- Full technical overview: https://pytest-pep723.rgoswami.me/llms-full.txt
+- PyPI: https://pypi.org/project/pytest-pep723/
+- Citation metadata: https://pytest-pep723.rgoswami.me/CITATION.cff
+- CodeMeta JSON-LD: https://pytest-pep723.rgoswami.me/codemeta.json
 - Sitemap: https://pytest-pep723.rgoswami.me/sitemap.xml
+
+## Ecosystem
+
+- [SciMap](https://scimap.rgoswami.me/) -- interactive research and software dependency map with task-to-package recommendations (`https://scimap.rgoswami.me/choose/`, `https://scimap.rgoswami.me/recommendations-llms.txt`)
+- [Research Software Portal](https://research.rgoswami.me/software/) -- portfolio, adoption metrics, and papers
+- [rgoswami.me](https://rgoswami.me/) -- technical notes on scientific Python, Fortran, and reproducible research workflows
+- [rgpycrumbs](https://rgpycrumbs.rgoswami.me/) -- PEP 723 scientific Python CLI dispatcher and helper library
+- [chemparseplot](https://chemparseplot.rgoswami.me/) -- publication plots for reaction paths and surfaces
