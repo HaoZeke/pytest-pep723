@@ -177,7 +177,7 @@ html_baseurl = "https://pytest-pep723.rgoswami.me/"
 
 # -- Discoverability and SEO -------------------------------------------------
 sitemap_url_scheme = "{link}"
-html_extra_path = ["robots.txt", "llms.txt", "llms-full.txt", "_headers", "404.html"]
+html_extra_path = ["robots.txt", "llms.txt", "llms-full.txt", "_headers", "_routes.json", "404.html"]
 
 
 def _inline_org_to_markdown(line: str, base_url: str) -> str:
@@ -383,15 +383,24 @@ def _write_discovery_artifacts(app, exception):
         encoding="utf-8",
     )
     (out_dir / ".well-known" / "security.txt").write_text(
-        "\n".join(
-            [
-                "Contact: mailto:rgoswami@ieee.org",
-                "Expires: 2027-12-31T23:59:59.000Z",
-                "Preferred-Languages: en",
-                f"Canonical: {base_url}/.well-known/security.txt",
-                "",
-            ]
-        ),
+        """-----BEGIN PGP SIGNED MESSAGE-----
+Hash: SHA512
+
+Contact: mailto:rgoswami@ieee.org
+Contact: https://github.com/HaoZeke/pytest-pep723/security/advisories/new
+Expires: 2027-12-31T23:59:59.000Z
+Encryption: openpgp4fpr:74b1f67d8e43a94a755407689ccce36402cb49a6
+Preferred-Languages: en
+Canonical: https://pytest-pep723.rgoswami.me/.well-known/security.txt
+
+-----BEGIN PGP SIGNATURE-----
+
+iHUEARYKAB0WIQTLWnIjE7Jxfx+YNxaG0nKo6W94UwUCazcQnwAKCRCG0nKo6W94
+UyOSAP4kPLQdp1ASF7T41J72O6RM9JXAxzZaJDYpPKDOdQOlFgD/Q39j7RjaYzI7
+WBmMi99tLPHE76xUVc1kYtfBh31ZDwY=
+=jeGS
+-----END PGP SIGNATURE-----
+""",
         encoding="utf-8",
     )
 
