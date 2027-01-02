@@ -1,10 +1,7 @@
 #+TITLE: Changelog
 #+OPTIONS: toc:nil todo:nil num:nil author:nil title:nil ^:nil
 
+# CHANGELOG.rst has its own title.
 #+begin_export rst
-=========
-Changelog
-=========
-
 .. include:: ../../CHANGELOG.rst
 #+end_export
