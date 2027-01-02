@@ -31,3 +31,4 @@ jobs:
         with:
           name: documentation
           path: docs/build
+          include-hidden-files: true
