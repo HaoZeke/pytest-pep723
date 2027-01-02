@@ -47,6 +47,7 @@ html_theme_options = {
     "github_url": "https://github.com/HaoZeke/pytest-pep723",
     "accent_color": "teal",
     "dark_code": True,
+    "show_ai_links": False,
     "globaltoc_expand_depth": 1,
     "nav_links": [
         {
@@ -412,6 +413,23 @@ def _link_org_chapter(app, pagename, templatename, context, doctree):
         context["page_source_suffix"] = ".org" if chapter.is_file() else None
 
 
+def _drop_foreign_fonts(app, exception):
+    """Take the font rules that name another host out of the style sheets.
+
+    The policy of this site allows its own fonts alone. A browser reports a
+    refused font rule on every page, also for a font that no text uses.
+    """
+    if exception is not None or app.builder.format != "html":
+        return
+    foreign = re.compile(r"@font-face\s*\{[^{}]*url\(\s*[\"']?https?://[^{}]*\}")
+    for sheet in (Path(app.outdir) / "_static").rglob("*.css"):
+        styles = sheet.read_text(encoding="utf-8")
+        own = foreign.sub("", styles)
+        if own != styles:
+            sheet.write_text(own, encoding="utf-8")
+
+
 def setup(app):
     app.connect("html-page-context", _link_org_chapter)
     app.connect("build-finished", _write_discovery_artifacts)
+    app.connect("build-finished", _drop_foreign_fonts)
