@@ -178,7 +178,14 @@ html_baseurl = "https://pytest-pep723.rgoswami.me/"
 
 # -- Discoverability and SEO -------------------------------------------------
 sitemap_url_scheme = "{link}"
-html_extra_path = ["robots.txt", "llms.txt", "llms-full.txt", "_headers", "_routes.json", "404.html"]
+html_extra_path = [
+    "robots.txt",
+    "llms.txt",
+    "llms-full.txt",
+    "_headers",
+    "_routes.json",
+    "404.html",
+]
 
 
 def _inline_org_to_markdown(line: str, base_url: str) -> str:
@@ -345,7 +352,8 @@ def _write_discovery_artifacts(app, exception):
             "",
             "# pytest-pep723 Guide",
             "",
-            "Use this skill when running pytest suites against PEP 723 inline-metadata Python scripts.",
+            "Use this skill when running pytest suites against "
+            "PEP 723 inline-metadata Python scripts.",
             "",
             "## Discovery endpoints",
             "",
@@ -357,7 +365,9 @@ def _write_discovery_artifacts(app, exception):
             "",
             "## Content negotiation",
             "",
-            f"Request public pages on `{base_url}/` with `Accept: text/markdown` to receive Markdown with `x-markdown-tokens`, `Vary: Accept`, `Content-Signal`, and RFC 8288 `Link` headers.",
+            f"Request public pages on `{base_url}/` with `Accept: text/markdown` "
+            "to receive Markdown with `x-markdown-tokens`, `Vary: Accept`, "
+            "`Content-Signal`, and RFC 8288 `Link` headers.",
             "",
         ]
     )
